@@ -1,0 +1,1187 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Taller Tuti 3D | Panel de Gestión & Producción</title>
+  
+  <!-- Tailwind CSS & Lucide Icons -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            apple: {
+              blue: '#0071e3',
+              'blue-hover': '#0077ed',
+              dark: '#000000',
+              cardDark: '#1c1c1e',
+              cardDarkSecondary: '#2c2c2e',
+              light: '#f5f5f7',
+              grayMuted: '#86868b',
+              grayLight: '#d2d2d7',
+              green: '#34c759',
+              orange: '#ff9500',
+              red: '#ff3b30'
+            }
+          },
+          fontFamily: {
+            sans: ['-apple-system', 'BlinkMacSystemFont', '"SF Pro Display"', '"SF Pro Text"', 'system-ui', 'sans-serif']
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    .apple-blur {
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+    }
+    .apple-spring {
+      transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .apple-spring:active {
+      transform: scale(0.98);
+    }
+  </style>
+</head>
+<body class="bg-[#f5f5f7] dark:bg-[#000000] text-[#1d1d1f] dark:text-[#f5f5f7] antialiased min-h-screen transition-colors duration-300">
+
+  <!-- ========================================================================= -->
+  <!-- BARRA DE NAVEGACIÓN PRIVADA DEL TALLER                                    -->
+  <!-- ========================================================================= -->
+  <header class="sticky top-0 z-40 w-full apple-blur bg-white/80 dark:bg-black/80 border-b border-black/[0.06] dark:border-white/[0.1]">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
+      
+      <!-- Marca -->
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-2xl bg-gradient-to-tr from-blue-600 to-indigo-500 flex items-center justify-center text-white shadow-sm">
+          <i data-lucide="cpu" class="w-5 h-5"></i>
+        </div>
+        <div>
+          <span class="font-bold text-base tracking-tight block leading-tight">Taller Tuti 3D</span>
+          <span class="text-[10px] font-semibold text-blue-600 dark:text-blue-400 uppercase tracking-wider">Centro de Control & Producción</span>
+        </div>
+      </div>
+
+      <!-- Pestañas Principales (Segmented Controls Apple) -->
+      <nav class="hidden md:flex p-1 rounded-full bg-black/[0.05] dark:bg-white/[0.1] backdrop-blur-md">
+        <button onclick="switchTab('dashboard')" class="tab-btn px-4 py-1.5 rounded-full text-xs font-semibold bg-white dark:bg-[#2c2c2e] text-black dark:text-white shadow-sm transition-all" data-tab="dashboard">
+          📊 Resumen
+        </button>
+        <button onclick="switchTab('catalogo')" class="tab-btn px-4 py-1.5 rounded-full text-xs font-medium text-apple-grayMuted hover:text-black dark:hover:text-white transition-all" data-tab="catalogo">
+          📦 Catálogo & Tienda
+        </button>
+        <button onclick="switchTab('filamentos')" class="tab-btn px-4 py-1.5 rounded-full text-xs font-medium text-apple-grayMuted hover:text-black dark:hover:text-white transition-all" data-tab="filamentos">
+          🧵 Filamentos
+        </button>
+        <button onclick="switchTab('pedidos')" class="tab-btn px-4 py-1.5 rounded-full text-xs font-medium text-apple-grayMuted hover:text-black dark:hover:text-white transition-all" data-tab="pedidos">
+          🛒 Pedidos
+        </button>
+      </nav>
+
+      <!-- Acciones de Cabecera -->
+      <div class="flex items-center gap-2 sm:gap-3">
+        <!-- Indicador de Sincronización -->
+        <button onclick="fetchWorkshopData()" class="px-3 py-1.5 rounded-full bg-black/5 dark:bg-white/10 hover:bg-black/10 text-xs font-medium flex items-center gap-1.5 apple-spring" title="Actualizar datos">
+          <i data-lucide="refresh-cw" class="w-3.5 h-3.5" id="refreshIcon"></i>
+          <span class="hidden sm:inline">Recargar</span>
+        </button>
+
+        <!-- Toggle Modo Oscuro -->
+        <button onclick="toggleTheme()" class="w-9 h-9 rounded-full bg-black/5 dark:bg-white/10 hover:bg-black/10 flex items-center justify-center apple-spring">
+          <i data-lucide="moon" class="w-4 h-4 hidden dark:block text-yellow-400"></i>
+          <i data-lucide="sun" class="w-4 h-4 block dark:hidden text-amber-600"></i>
+        </button>
+
+        <!-- Configuración Backend -->
+        <button onclick="openConfigModal()" class="w-9 h-9 rounded-full bg-black/5 dark:bg-white/10 hover:bg-black/10 flex items-center justify-center apple-spring text-apple-grayMuted hover:text-black dark:hover:text-white" title="Configurar conexión">
+          <i data-lucide="settings" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+    </div>
+  </header>
+
+  <!-- Pestañas Móviles (Scroll horizontal) -->
+  <div class="md:hidden flex p-2 border-b border-black/[0.05] dark:border-white/[0.08] bg-white/50 dark:bg-apple-cardDark/50 backdrop-blur-md overflow-x-auto gap-2">
+    <button onclick="switchTab('dashboard')" class="tab-btn-mob px-3 py-1 rounded-full text-xs font-semibold bg-blue-600 text-white shrink-0" data-tab="dashboard">📊 Resumen</button>
+    <button onclick="switchTab('catalogo')" class="tab-btn-mob px-3 py-1 rounded-full text-xs font-medium text-apple-grayMuted shrink-0" data-tab="catalogo">📦 Catálogo</button>
+    <button onclick="switchTab('filamentos')" class="tab-btn-mob px-3 py-1 rounded-full text-xs font-medium text-apple-grayMuted shrink-0" data-tab="filamentos">🧵 Filamentos</button>
+    <button onclick="switchTab('pedidos')" class="tab-btn-mob px-3 py-1 rounded-full text-xs font-medium text-apple-grayMuted shrink-0" data-tab="pedidos">🛒 Pedidos</button>
+  </div>
+
+  <!-- ========================================================================= -->
+  <!-- CONTENIDO PRINCIPAL                                                       -->
+  <!-- ========================================================================= -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 py-8">
+
+    <!-- --------------------------------------------------------------------- -->
+    <!-- TAB 1: RESUMEN / KPIS DEL TALLER                                      -->
+    <!-- --------------------------------------------------------------------- -->
+    <section id="tab-dashboard" class="tab-content space-y-8">
+      
+      <!-- Métricas Superiores -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        
+        <!-- Total Facturado -->
+        <div class="p-5 rounded-3xl bg-white/80 dark:bg-apple-cardDark/80 backdrop-blur-xl border border-black/[0.06] dark:border-white/[0.08] shadow-sm">
+          <div class="flex items-center justify-between text-apple-grayMuted mb-2">
+            <span class="text-xs font-semibold uppercase">Ventas 3D</span>
+            <div class="w-7 h-7 rounded-full bg-emerald-500/10 text-emerald-500 flex items-center justify-center">
+              <i data-lucide="trending-up" class="w-3.5 h-3.5"></i>
+            </div>
+          </div>
+          <p class="text-2xl sm:text-3xl font-extrabold" id="kpiTotalVentas">$ 0</p>
+          <span class="text-[10px] text-apple-grayMuted mt-1 block" id="kpiVentasSubtext">0 pedidos registrados</span>
+        </div>
+
+        <!-- Filamento Disponible -->
+        <div class="p-5 rounded-3xl bg-white/80 dark:bg-apple-cardDark/80 backdrop-blur-xl border border-black/[0.06] dark:border-white/[0.08] shadow-sm">
+          <div class="flex items-center justify-between text-apple-grayMuted mb-2">
+            <span class="text-xs font-semibold uppercase">Stock Filamento</span>
+            <div class="w-7 h-7 rounded-full bg-blue-500/10 text-blue-500 flex items-center justify-center">
+              <i data-lucide="layers" class="w-3.5 h-3.5"></i>
+            </div>
+          </div>
+          <p class="text-2xl sm:text-3xl font-extrabold" id="kpiTotalGramos">0 g</p>
+          <span class="text-[10px] text-apple-grayMuted mt-1 block" id="kpiBobinasSubtext">0 bobinas activas</span>
+        </div>
+
+        <!-- Pedidos Activos -->
+        <div class="p-5 rounded-3xl bg-white/80 dark:bg-apple-cardDark/80 backdrop-blur-xl border border-black/[0.06] dark:border-white/[0.08] shadow-sm">
+          <div class="flex items-center justify-between text-apple-grayMuted mb-2">
+            <span class="text-xs font-semibold uppercase">En Producción</span>
+            <div class="w-7 h-7 rounded-full bg-amber-500/10 text-amber-500 flex items-center justify-center">
+              <i data-lucide="clock" class="w-3.5 h-3.5"></i>
+            </div>
+          </div>
+          <p class="text-2xl sm:text-3xl font-extrabold" id="kpiPedidosActivos">0</p>
+          <span class="text-[10px] text-apple-grayMuted mt-1 block">Pendientes / Imprimiendo</span>
+        </div>
+
+        <!-- Productos Publicados -->
+        <div class="p-5 rounded-3xl bg-white/80 dark:bg-apple-cardDark/80 backdrop-blur-xl border border-black/[0.06] dark:border-white/[0.08] shadow-sm">
+          <div class="flex items-center justify-between text-apple-grayMuted mb-2">
+            <span class="text-xs font-semibold uppercase">Tienda Online</span>
+            <div class="w-7 h-7 rounded-full bg-purple-500/10 text-purple-500 flex items-center justify-center">
+              <i data-lucide="globe" class="w-3.5 h-3.5"></i>
+            </div>
+          </div>
+          <p class="text-2xl sm:text-3xl font-extrabold" id="kpiPublicadosTienda">0</p>
+          <span class="text-[10px] text-apple-grayMuted mt-1 block">Visibles en Tuti Regalos</span>
+        </div>
+
+      </div>
+
+      <!-- Calculadora Rápida de Rentabilidad 3D -->
+      <div class="p-6 sm:p-8 rounded-3xl bg-white/80 dark:bg-apple-cardDark/80 backdrop-blur-xl border border-black/[0.06] dark:border-white/[0.08] shadow-sm">
+        <div class="flex items-center gap-2 mb-4">
+          <i data-lucide="calculator" class="w-5 h-5 text-blue-600"></i>
+          <h3 class="font-bold text-lg">Calculadora de Costos & Precios (Tuti Maker)</h3>
+        </div>
+        <p class="text-xs text-apple-grayMuted mb-6">Ingresa los gramos de la pieza y las horas de máquina para obtener el costo exacto de producción y el precio de venta recomendado con margen de ganancia.</p>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div>
+            <label class="block text-xs font-semibold text-apple-grayMuted uppercase mb-1">Peso de la pieza (Gramos)</label>
+            <input type="number" id="calcGramos" value="65" oninput="runCalculator()" class="w-full px-4 py-2.5 rounded-2xl bg-black/5 dark:bg-white/5 border border-black/10 dark:border-white/10 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-blue-500" />
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-apple-grayMuted uppercase mb-1">Tiempo de Impresión (Horas)</label>
+            <input type="number" id="calcHoras" value="2.5" step="0.5" oninput="runCalculator()" class="w-full px-4 py-2.5 rounded-2xl bg-black/5 dark:bg-white/5 border border-black/10 dark:border-white/10 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-blue-500" />
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-apple-grayMuted uppercase mb-1">Margen de Ganancia (%)</label>
+            <input type="number" id="calcMargen" value="300" oninput="runCalculator()" class="w-full px-4 py-2.5 rounded-2xl bg-black/5 dark:bg-white/5 border border-black/10 dark:border-white/10 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-blue-500" />
+          </div>
+        </div>
+
+        <div class="mt-6 p-4 rounded-2xl bg-blue-500/5 dark:bg-blue-500/10 border border-blue-500/20 flex flex-wrap items-center justify-between gap-4">
+          <div class="flex items-center gap-6">
+            <div>
+              <span class="text-[10px] text-apple-grayMuted uppercase font-semibold">Costo Plástico + Luz:</span>
+              <p class="text-base font-bold text-red-500" id="calcCostoTotal">$ 0</p>
+            </div>
+            <div>
+              <span class="text-[10px] text-apple-grayMuted uppercase font-semibold">Ganancia Neta:</span>
+              <p class="text-base font-bold text-emerald-500" id="calcGananciaNeta">$ 0</p>
+            </div>
+          </div>
+
+          <div>
+            <span class="text-[10px] text-apple-grayMuted uppercase font-semibold">Precio Sugerido al Público:</span>
+            <p class="text-2xl font-extrabold text-blue-600 dark:text-blue-400" id="calcPrecioSugerido">$ 0</p>
+          </div>
+        </div>
+
+      </div>
+
+    </section>
+
+    <!-- --------------------------------------------------------------------- -->
+    <!-- TAB 2: CATÁLOGO & PUBLICADOR EN TIENDA                                -->
+    <!-- --------------------------------------------------------------------- -->
+    <section id="tab-catalogo" class="tab-content space-y-6 hidden">
+      
+      <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+        <div>
+          <h2 class="text-xl font-bold">Catálogo & Publicación en Tienda</h2>
+          <p class="text-xs text-apple-grayMuted">Activa o desactiva el switch para mostrar u ocultar productos en "Tuti Regalos" en tiempo real.</p>
+        </div>
+
+        <button onclick="openProductFormModal()" class="px-5 py-2.5 rounded-full bg-[#0071e3] hover:bg-[#0077ed] text-white text-xs font-semibold flex items-center gap-2 apple-spring shadow-sm">
+          <i data-lucide="plus" class="w-4 h-4"></i>
+          Nuevo Producto 3D
+        </button>
+      </div>
+
+      <!-- Tabla de Productos -->
+      <div class="rounded-3xl bg-white/80 dark:bg-apple-cardDark/80 backdrop-blur-xl border border-black/[0.06] dark:border-white/[0.08] overflow-hidden shadow-sm">
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-xs">
+            <thead class="bg-black/[0.03] dark:bg-white/[0.04] text-apple-grayMuted font-semibold border-b border-black/[0.05] dark:border-white/[0.06]">
+              <tr>
+                <th class="p-4">Producto</th>
+                <th class="p-4">Categoría</th>
+                <th class="p-4">Precio Venta</th>
+                <th class="p-4">Costo / Peso</th>
+                <th class="p-4 text-center">Publicado en Tienda</th>
+                <th class="p-4 text-right">Acciones</th>
+              </tr>
+            </thead>
+            <tbody id="productsTableBody" class="divide-y divide-black/[0.04] dark:divide-white/[0.04]">
+              <!-- Filas dinámicas -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- --------------------------------------------------------------------- -->
+    <!-- TAB 3: INVENTARIO DE FILAMENTOS (BOBINAS)                              -->
+    <!-- --------------------------------------------------------------------- -->
+    <section id="tab-filamentos" class="tab-content space-y-6 hidden">
+      
+      <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+        <div>
+          <h2 class="text-xl font-bold">Inventario de Filamentos</h2>
+          <p class="text-xs text-apple-grayMuted">Control de bobinas, cálculo automático de costo por gramo y alerta de reposición.</p>
+        </div>
+
+        <button onclick="openFilamentFormModal()" class="px-5 py-2.5 rounded-full bg-[#0071e3] hover:bg-[#0077ed] text-white text-xs font-semibold flex items-center gap-2 apple-spring shadow-sm">
+          <i data-lucide="plus" class="w-4 h-4"></i>
+          Nueva Bobina
+        </button>
+      </div>
+
+      <!-- Grid de Bobinas -->
+      <div id="filamentsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+        <!-- Bobinas dinámicas -->
+      </div>
+
+    </section>
+
+    <!-- --------------------------------------------------------------------- -->
+    <!-- TAB 4: PEDIDOS & SINCRONIZACIÓN A FINANZAS                            -->
+    <!-- --------------------------------------------------------------------- -->
+    <section id="tab-pedidos" class="tab-content space-y-6 hidden">
+      
+      <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+        <div>
+          <h2 class="text-xl font-bold">Gestión de Pedidos & Producción</h2>
+          <p class="text-xs text-apple-grayMuted">Controla el estado de cada trabajo y envíalo a tu aplicación de Finanzas con 1 solo clic.</p>
+        </div>
+
+        <button onclick="openOrderFormModal()" class="px-5 py-2.5 rounded-full bg-[#0071e3] hover:bg-[#0077ed] text-white text-xs font-semibold flex items-center gap-2 apple-spring shadow-sm">
+          <i data-lucide="plus" class="w-4 h-4"></i>
+          Registrar Pedido
+        </button>
+      </div>
+
+      <!-- Lista de Pedidos -->
+      <div class="rounded-3xl bg-white/80 dark:bg-apple-cardDark/80 backdrop-blur-xl border border-black/[0.06] dark:border-white/[0.08] overflow-hidden shadow-sm">
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-xs">
+            <thead class="bg-black/[0.03] dark:bg-white/[0.04] text-apple-grayMuted font-semibold border-b border-black/[0.05] dark:border-white/[0.06]">
+              <tr>
+                <th class="p-4">Cliente / Fecha</th>
+                <th class="p-4">Producto & Color</th>
+                <th class="p-4">Total</th>
+                <th class="p-4">Estado</th>
+                <th class="p-4 text-center">Finanzas Personales</th>
+                <th class="p-4 text-right">Acciones</th>
+              </tr>
+            </thead>
+            <tbody id="ordersTableBody" class="divide-y divide-black/[0.04] dark:divide-white/[0.04]">
+              <!-- Filas dinámicas -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+    </section>
+
+  </main>
+
+  <!-- ========================================================================= -->
+  <!-- MODAL DE ALTA / EDICIÓN DE PRODUCTO 3D                                    -->
+  <!-- ========================================================================= -->
+  <div id="productFormModal" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-md hidden">
+    <div class="bg-white dark:bg-apple-cardDark w-full max-w-lg rounded-3xl p-6 border border-black/[0.08] dark:border-white/[0.1] shadow-2xl space-y-4">
+      <div class="flex justify-between items-center">
+        <h3 class="font-bold text-base" id="productModalHeading">Nuevo Producto 3D</h3>
+        <button onclick="closeProductFormModal()" class="w-7 h-7 rounded-full bg-black/5 dark:bg-white/10 flex items-center justify-center">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <input type="hidden" id="prodFormId" />
+
+      <div class="grid grid-cols-2 gap-3">
+        <div class="col-span-2">
+          <label class="block text-[11px] font-semibold uppercase text-apple-grayMuted mb-1">Nombre del Producto</label>
+          <input type="text" id="prodFormNombre" placeholder="Ej: Lámpara Lunar 3D" class="w-full px-3 py-2 rounded-xl bg-black/5 dark:bg-white/5 border border-black/10 dark:border-white/10 text-xs" />
+        </div>
+
+        <div>
+          <label class="block text-[11px] font-semibold uppercase text-apple-grayMuted mb-1">Categoría</label>
+          <select id="prodFormCategoria" class="w-full px-3 py-2 rounded-xl bg-black/5 dark:bg-white/5 border border-black/10 dark:border-white/10 text-xs">
+            <option value="Lámparas & Deco">Lámparas & Deco</option>
+            <option value="Gamer & Setup">Gamer & Setup</option>
+            <option value="Regalos & Parejas">Regalos & Parejas</option>
+            <option value="Hogar & Plantas">Hogar & Plantas</option>
+            <option value="Accesorios & Llaveros">Accesorios & Llaveros</option>
+          </select>
+        </div>
+
+        <div>
+          <label class="block text-[11px] font-semibold uppercase text-apple-grayMuted mb-1">Precio de Venta ($ ARS)</label>
+          <input type="number" id="prodFormPrecio" placeholder="18500" class="w-full px-3 py-2 rounded-xl bg-black/5 dark:bg-white/5 border border-black/10 dark:border-white/10 text-xs font-semibold" />
+        </div>
+
+        <div>
+          <label class="block text-[11px] font-semibold uppercase text-apple-grayMuted mb-1">Peso estimado (Gramos)</label>
+          <input type="number" id="prodFormPeso" placeholder="120" class="w-full px-3 py-2 rounded-xl bg-black/5 dark:bg-white/5 border border-black/10 dark:border-white/10 text-xs" />
+        </div>
+
+        <div>
+          <label class="block text-[11px] font-semibold uppercase text-apple-grayMuted mb-1">Tiempo impresión (Minutos)</label>
+          <input type="number" id="prodFormTiempo" placeholder="300" class="w-full px-3 py-2 rounded-xl bg-black/5 dark:bg-white/5 border border-black/10 dark:border-white/10 text-xs" />
+        </div>
+
+        <div class="col-span-2">
+          <label class="block text-[11px] font-semibold uppercase text-apple-grayMuted mb-1">URL de Imagen</label>
+          <input type="text" id="prodFormImagen" placeholder="https://..." class="w-full px-3 py-2 rounded-xl bg-black/5 dark:bg-white/5 border border-black/10 dark:border-white/10 text-xs" />
+        </div>
+
+        <div class="col-span-2">
+          <label class="block text-[11px] font-semibold uppercase text-apple-grayMuted mb-1">Descripción</label>
+          <textarea id="prodFormDesc" rows="2" placeholder="Detalles, opciones de grabado, etc." class="w-full px-3 py-2 rounded-xl bg-black/5 dark:bg-white/5 border border-black/10 dark:border-white/10 text-xs"></textarea>
+        </div>
+
+        <div class="col-span-2 flex items-center justify-between p-3 rounded-2xl bg-black/[0.02] dark:bg-white/[0.04] border border-black/[0.04] dark:border-white/[0.06]">
+          <div>
+            <p class="text-xs font-semibold">Publicar en Tienda Online</p>
+            <p class="text-[10px] text-apple-grayMuted">Visible para tus clientes en "Tuti Regalos"</p>
+          </div>
+          <input type="checkbox" id="prodFormPublicado" class="w-5 h-5 rounded accent-blue-600" checked />
+        </div>
+      </div>
+
+      <div class="pt-2 flex justify-end gap-2">
+        <button onclick="closeProductFormModal()" class="px-4 py-2 rounded-full text-xs font-medium bg-black/5 dark:bg-white/10">Cancelar</button>
+        <button onclick="saveProductForm()" class="px-6 py-2 rounded-full text-xs font-semibold bg-[#0071e3] hover:bg-[#0077ed] text-white">Guardar Producto</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================================= -->
+  <!-- MODAL DE ALTA / EDICIÓN DE BOBINA DE FILAMENTO                           -->
+  <!-- ========================================================================= -->
+  <div id="filamentFormModal" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-md hidden">
+    <div class="bg-white dark:bg-apple-cardDark w-full max-w-md rounded-3xl p-6 border border-black/[0.08] dark:border-white/[0.1] shadow-2xl space-y-4">
+      <div class="flex justify-between items-center">
+        <h3 class="font-bold text-base">Nueva Bobina de Filamento</h3>
+        <button onclick="closeFilamentFormModal()" class="w-7 h-7 rounded-full bg-black/5 dark:bg-white/10 flex items-center justify-center">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <input type="hidden" id="filFormId" />
+
+      <div class="space-y-3">
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-[11px] font-semibold uppercase text-apple-grayMuted mb-1">Marca</label>
+            <input type="text" id="filFormMarca" placeholder="Ej: Grilon3 / PrintaLot" class="w-full px-3 py-2 rounded-xl bg-black/5 dark:bg-white/5 border border-black/10 dark:border-white/10 text-xs" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-semibold uppercase text-apple-grayMuted mb-1">Tipo</label>
+            <select id="filFormTipo" class="w-full px-3 py-2 rounded-xl bg-black/5 dark:bg-white/5 border border-black/10 dark:border-white/10 text-xs">
+              <option value="PLA">PLA</option>
+              <option value="PLA Silk">PLA Silk (Seda)</option>
+              <option value="PETG">PETG</option>
+              <option value="ABS">ABS</option>
+              <option value="Glow">Glow (Luminiscente)</option>
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-[11px] font-semibold uppercase text-apple-grayMuted mb-1">Color / Acabado</label>
+          <input type="text" id="filFormColor" placeholder="Ej: Negro Mate / Oro Seda" class="w-full px-3 py-2 rounded-xl bg-black/5 dark:bg-white/5 border border-black/10 dark:border-white/10 text-xs" />
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-[11px] font-semibold uppercase text-apple-grayMuted mb-1">Peso Total (g)</label>
+            <input type="number" id="filFormPesoTotal" value="1000" class="w-full px-3 py-2 rounded-xl bg-black/5 dark:bg-white/5 border border-black/10 dark:border-white/10 text-xs" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-semibold uppercase text-apple-grayMuted mb-1">Costo Bobina ($ ARS)</label>
+            <input type="number" id="filFormCosto" placeholder="20000" class="w-full px-3 py-2 rounded-xl bg-black/5 dark:bg-white/5 border border-black/10 dark:border-white/10 text-xs font-semibold" />
+          </div>
+        </div>
+
+        <div class="flex items-center justify-between p-3 rounded-2xl bg-emerald-500/10 border border-emerald-500/20">
+          <div>
+            <p class="text-xs font-semibold text-emerald-600 dark:text-emerald-400">¿Registrar compra en Finanzas?</p>
+            <p class="text-[10px] text-apple-grayMuted">Anota el gasto en la categoría 'Tuti Regalos 🤖'</p>
+          </div>
+          <input type="checkbox" id="filSyncExpenseCheck" class="w-5 h-5 rounded accent-emerald-600" checked />
+        </div>
+      </div>
+
+      <div class="pt-2 flex justify-end gap-2">
+        <button onclick="closeFilamentFormModal()" class="px-4 py-2 rounded-full text-xs font-medium bg-black/5 dark:bg-white/10">Cancelar</button>
+        <button onclick="saveFilamentForm()" class="px-6 py-2 rounded-full text-xs font-semibold bg-[#0071e3] hover:bg-[#0077ed] text-white">Guardar Bobina</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================================= -->
+  <!-- MODAL DE REGISTRO DE PEDIDO                                               -->
+  <!-- ========================================================================= -->
+  <div id="orderFormModal" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-md hidden">
+    <div class="bg-white dark:bg-apple-cardDark w-full max-w-md rounded-3xl p-6 border border-black/[0.08] dark:border-white/[0.1] shadow-2xl space-y-4">
+      <div class="flex justify-between items-center">
+        <h3 class="font-bold text-base">Registrar Nuevo Pedido</h3>
+        <button onclick="closeOrderFormModal()" class="w-7 h-7 rounded-full bg-black/5 dark:bg-white/10 flex items-center justify-center">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <div class="space-y-3">
+        <div>
+          <label class="block text-[11px] font-semibold uppercase text-apple-grayMuted mb-1">Nombre del Cliente</label>
+          <input type="text" id="orderFormCliente" placeholder="Ej: Juan Pérez" class="w-full px-3 py-2 rounded-xl bg-black/5 dark:bg-white/5 border border-black/10 dark:border-white/10 text-xs" />
+        </div>
+
+        <div>
+          <label class="block text-[11px] font-semibold uppercase text-apple-grayMuted mb-1">Producto</label>
+          <input type="text" id="orderFormProducto" placeholder="Ej: Lámpara Lunar 3D" class="w-full px-3 py-2 rounded-xl bg-black/5 dark:bg-white/5 border border-black/10 dark:border-white/10 text-xs" />
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-[11px] font-semibold uppercase text-apple-grayMuted mb-1">Color / Filamento</label>
+            <input type="text" id="orderFormColor" placeholder="Ej: Blanco Luna" class="w-full px-3 py-2 rounded-xl bg-black/5 dark:bg-white/5 border border-black/10 dark:border-white/10 text-xs" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-semibold uppercase text-apple-grayMuted mb-1">Total Cobrado ($ ARS)</label>
+            <input type="number" id="orderFormTotal" placeholder="18500" class="w-full px-3 py-2 rounded-xl bg-black/5 dark:bg-white/5 border border-black/10 dark:border-white/10 text-xs font-semibold" />
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-[11px] font-semibold uppercase text-apple-grayMuted mb-1">Cuenta de Cobro</label>
+          <select id="orderFormCuenta" class="w-full px-3 py-2 rounded-xl bg-black/5 dark:bg-white/5 border border-black/10 dark:border-white/10 text-xs">
+            <option value="mercadopago">Mercado Pago 💳</option>
+            <option value="naranja">Naranja X 🍊</option>
+            <option value="efectivo">Efectivo ARS 💵</option>
+            <option value="banco">Banco / Transferencia 🏦</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="pt-2 flex justify-end gap-2">
+        <button onclick="closeOrderFormModal()" class="px-4 py-2 rounded-full text-xs font-medium bg-black/5 dark:bg-white/10">Cancelar</button>
+        <button onclick="saveOrderForm()" class="px-6 py-2 rounded-full text-xs font-semibold bg-[#0071e3] hover:bg-[#0077ed] text-white">Guardar Pedido</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================================= -->
+  <!-- MODAL DE CONFIGURACIÓN DE CONEXIÓN APPS SCRIPT                            -->
+  <!-- ========================================================================= -->
+  <div id="configModal" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-md hidden">
+    <div class="bg-white dark:bg-apple-cardDark w-full max-w-md rounded-3xl p-6 border border-black/[0.08] dark:border-white/[0.1] shadow-2xl space-y-4">
+      <div class="flex justify-between items-center">
+        <h3 class="font-bold text-base">Conexión con Google Apps Script</h3>
+        <button onclick="closeConfigModal()" class="w-7 h-7 rounded-full bg-black/5 dark:bg-white/10 flex items-center justify-center">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      
+      <p class="text-xs text-apple-grayMuted">Pega aquí la URL de tu Web App (`/exec`) implementada en Apps Script para conectar en vivo tu taller y finanzas.</p>
+
+      <div>
+        <label class="block text-[11px] font-semibold uppercase text-apple-grayMuted mb-1">URL de Apps Script (/exec)</label>
+        <input type="text" id="cfgBackendUrl" placeholder="https://script.google.com/macros/s/AKfy.../exec" class="w-full px-3 py-2 rounded-xl bg-black/5 dark:bg-white/5 border border-black/10 dark:border-white/10 text-xs" />
+      </div>
+
+      <div class="pt-2 flex justify-end gap-2">
+        <button onclick="closeConfigModal()" class="px-4 py-2 rounded-full text-xs font-medium bg-black/5 dark:bg-white/10">Cancelar</button>
+        <button onclick="saveConfig()" class="px-5 py-2 rounded-full text-xs font-semibold bg-blue-600 text-white">Guardar y Conectar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================================= -->
+  <!-- SCRIPT LOGIC: TALLER, CRUD Y SINCRONIZACIÓN CON FINANZAS                  -->
+  <!-- ========================================================================= -->
+  <script>
+    var DEFAULT_BACKEND_URL = localStorage.getItem('tuti_backend_url') || 'https://script.google.com/macros/s/REEMPLAZAR_CON_TU_EXEC/exec';
+
+    // Estado Local de Memoria
+    var WORKSHOP_DATA = {
+      productos: [],
+      filamentos: [],
+      pedidos: []
+    };
+
+    // Datos semilla de inicio para demostración
+    var SEED_PRODUCTS = [
+      { id: 'prod_1', nombre: 'Lámpara Lunar 3D Topográfica', categoria: 'Lámparas & Deco', precioVenta: 18500, pesoGramos: 140, tiempoMinutos: 360, publicadoTienda: true, imagenUrl: 'https://images.unsplash.com/photo-1534447677768-be436bb09401?w=600' },
+      { id: 'prod_2', nombre: 'Soporte Gamer Mando & Auriculares', categoria: 'Gamer & Setup', precioVenta: 14200, pesoGramos: 110, tiempoMinutos: 280, publicadoTienda: true, imagenUrl: 'https://images.unsplash.com/photo-1612287233215-09d57a2f1906?w=600' },
+      { id: 'prod_3', nombre: 'Llavero Spotify Code + Grabado', categoria: 'Regalos & Parejas', precioVenta: 5500, pesoGramos: 25, tiempoMinutos: 45, publicadoTienda: true, imagenUrl: 'https://images.unsplash.com/photo-1588776814546-1ffcf47267a5?w=600' }
+    ];
+
+    var SEED_FILAMENTS = [
+      { id: 'fil_1', marca: 'Grilon3', tipo: 'PLA', color: 'Negro Mate', pesoTotalGramos: 1000, pesoRestanteGramos: 850, costoBobina: 19500, costoPorGramo: 19.5 },
+      { id: 'fil_2', marca: 'PrintaLot', tipo: 'PLA Silk', color: 'Oro Seda', pesoTotalGramos: 1000, pesoRestanteGramos: 620, costoBobina: 24000, costoPorGramo: 24.0 },
+      { id: 'fil_3', marca: 'Grilon3', tipo: 'PLA', color: 'Blanco Luna', pesoTotalGramos: 1000, pesoRestanteGramos: 780, costoBobina: 19500, costoPorGramo: 19.5 }
+    ];
+
+    var SEED_ORDERS = [
+      { id: 'ped_1', clienteNombre: 'Martín Gómez', productoNombre: 'Lámpara Lunar 3D', color: 'Blanco Luna', total: 18500, estado: 'Listo para entregar', sincronizadoFinanzas: false, fecha: '2026-08-27' },
+      { id: 'ped_2', clienteNombre: 'Carla Díaz', productoNombre: 'Soporte Gamer PS5', color: 'Negro Mate', total: 14200, estado: 'Entregado', sincronizadoFinanzas: true, fecha: '2026-08-26' }
+    ];
+
+    window.addEventListener('DOMContentLoaded', function() {
+      lucide.createIcons();
+      initTheme();
+      runCalculator();
+      fetchWorkshopData();
+    });
+
+    // -------------------------------------------------------------
+    // GESTIÓN DE TEMA
+    // -------------------------------------------------------------
+    function initTheme() {
+      if (localStorage.theme === 'dark' || (!('theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+        document.documentElement.classList.add('dark');
+      } else {
+        document.documentElement.classList.remove('dark');
+      }
+    }
+
+    function toggleTheme() {
+      if (document.documentElement.classList.contains('dark')) {
+        document.documentElement.classList.remove('dark');
+        localStorage.theme = 'light';
+      } else {
+        document.documentElement.classList.add('dark');
+        localStorage.theme = 'dark';
+      }
+      lucide.createIcons();
+    }
+
+    // -------------------------------------------------------------
+    // NAVEGACIÓN POR PESTAÑAS (TABS APPLE)
+    // -------------------------------------------------------------
+    function switchTab(tabId) {
+      document.querySelectorAll('.tab-content').forEach(function(el) {
+        el.classList.add('hidden');
+      });
+      document.getElementById('tab-' + tabId).classList.remove('hidden');
+
+      document.querySelectorAll('.tab-btn').forEach(function(btn) {
+        if (btn.dataset.tab === tabId) {
+          btn.className = 'tab-btn px-4 py-1.5 rounded-full text-xs font-semibold bg-white dark:bg-[#2c2c2e] text-black dark:text-white shadow-sm transition-all';
+        } else {
+          btn.className = 'tab-btn px-4 py-1.5 rounded-full text-xs font-medium text-apple-grayMuted hover:text-black dark:hover:text-white transition-all';
+        }
+      });
+
+      document.querySelectorAll('.tab-btn-mob').forEach(function(btn) {
+        if (btn.dataset.tab === tabId) {
+          btn.className = 'tab-btn-mob px-3 py-1 rounded-full text-xs font-semibold bg-blue-600 text-white shrink-0';
+        } else {
+          btn.className = 'tab-btn-mob px-3 py-1 rounded-full text-xs font-medium text-apple-grayMuted shrink-0';
+        }
+      });
+
+      lucide.createIcons();
+    }
+
+    // -------------------------------------------------------------
+    // OBTENER DATOS DEL BACKEND O USAR LOCAL
+    // -------------------------------------------------------------
+    function fetchWorkshopData() {
+      var icon = document.getElementById('refreshIcon');
+      icon.classList.add('animate-spin');
+
+      var backendUrl = localStorage.getItem('tuti_backend_url') || DEFAULT_BACKEND_URL;
+
+      if (backendUrl.indexOf('REEMPLAZAR') !== -1) {
+        WORKSHOP_DATA.productos = JSON.parse(localStorage.getItem('tuti_local_prods')) || SEED_PRODUCTS;
+        WORKSHOP_DATA.filamentos = JSON.parse(localStorage.getItem('tuti_local_fils')) || SEED_FILAMENTS;
+        WORKSHOP_DATA.pedidos = JSON.parse(localStorage.getItem('tuti_local_orders')) || SEED_ORDERS;
+        renderAll();
+        setTimeout(function() { icon.classList.remove('animate-spin'); }, 400);
+        return;
+      }
+
+      fetch(backendUrl, {
+        method: 'POST',
+        body: JSON.stringify({ action: 'getWorkshopData' })
+      })
+      .then(function(res) { return res.json(); })
+      .then(function(data) {
+        icon.classList.remove('animate-spin');
+        if (data.ok) {
+          WORKSHOP_DATA.productos = data.productos || [];
+          WORKSHOP_DATA.filamentos = data.filamentos || [];
+          WORKSHOP_DATA.pedidos = data.pedidos || [];
+          renderAll();
+        }
+      })
+      .catch(function(err) {
+        icon.classList.remove('animate-spin');
+        console.warn('Conexión backend falló, usando datos locales:', err);
+        WORKSHOP_DATA.productos = JSON.parse(localStorage.getItem('tuti_local_prods')) || SEED_PRODUCTS;
+        WORKSHOP_DATA.filamentos = JSON.parse(localStorage.getItem('tuti_local_fils')) || SEED_FILAMENTS;
+        WORKSHOP_DATA.pedidos = JSON.parse(localStorage.getItem('tuti_local_orders')) || SEED_ORDERS;
+        renderAll();
+      });
+    }
+
+    function renderAll() {
+      renderKPIs();
+      renderProductsTable();
+      renderFilamentsGrid();
+      renderOrdersTable();
+      lucide.createIcons();
+    }
+
+    // -------------------------------------------------------------
+    // RENDER KPIS
+    // -------------------------------------------------------------
+    function renderKPIs() {
+      var totalVentas = 0;
+      var pedidosActivos = 0;
+
+      WORKSHOP_DATA.pedidos.forEach(function(o) {
+        totalVentas += (Number(o.total) || 0);
+        if (o.estado !== 'Entregado' && o.estado !== 'Cancelado') {
+          pedidosActivos++;
+        }
+      });
+
+      var totalGramos = 0;
+      WORKSHOP_DATA.filamentos.forEach(function(f) {
+        totalGramos += (Number(f.pesoRestanteGramos) || 0);
+      });
+
+      var publicados = WORKSHOP_DATA.productos.filter(function(p) {
+        return p.publicadoTienda === true || p.publicadoTienda === 'true' || p.publicadoTienda === 1;
+      }).length;
+
+      document.getElementById('kpiTotalVentas').textContent = '$ ' + totalVentas.toLocaleString('es-AR');
+      document.getElementById('kpiVentasSubtext').textContent = WORKSHOP_DATA.pedidos.length + ' pedidos en historial';
+      document.getElementById('kpiTotalGramos').textContent = (totalGramos / 1000).toFixed(2) + ' kg';
+      document.getElementById('kpiBobinasSubtext').textContent = WORKSHOP_DATA.filamentos.length + ' bobinas en stock';
+      document.getElementById('kpiPedidosActivos').textContent = pedidosActivos;
+      document.getElementById('kpiPublicadosTienda').textContent = publicados;
+    }
+
+    // -------------------------------------------------------------
+    // RENDER TABLA PRODUCTOS
+    // -------------------------------------------------------------
+    function renderProductsTable() {
+      var tbody = document.getElementById('productsTableBody');
+      tbody.innerHTML = '';
+
+      WORKSHOP_DATA.productos.forEach(function(p) {
+        var isPublished = p.publicadoTienda === true || p.publicadoTienda === 'true' || p.publicadoTienda === 1;
+        var tr = document.createElement('tr');
+        tr.className = 'hover:bg-black/[0.02] dark:hover:bg-white/[0.02] transition-colors';
+
+        tr.innerHTML = `
+          <td class="p-4 flex items-center gap-3">
+            <img src="${p.imagenUrl || 'https://images.unsplash.com/photo-1588776814546-1ffcf47267a5?w=200'}" class="w-10 h-10 rounded-xl object-cover" />
+            <div>
+              <p class="font-bold text-xs">${p.nombre}</p>
+              <p class="text-[10px] text-apple-grayMuted">${p.descripcion ? p.descripcion.substring(0, 35) + '...' : ''}</p>
+            </div>
+          </td>
+          <td class="p-4">
+            <span class="px-2.5 py-1 rounded-full text-[10px] font-semibold bg-black/5 dark:bg-white/10">${p.categoria || '3D'}</span>
+          </td>
+          <td class="p-4 font-bold text-xs">$ ${(Number(p.precioVenta) || 0).toLocaleString('es-AR')}</td>
+          <td class="p-4 text-apple-grayMuted text-[11px]">~${p.pesoGramos || 0}g · ${p.tiempoMinutos || 0} min</td>
+          <td class="p-4 text-center">
+            <label class="relative inline-flex items-center cursor-pointer">
+              <input type="checkbox" onchange="togglePublish('${p.id}', this.checked)" class="sr-only peer" ${isPublished ? 'checked' : ''}>
+              <div class="w-9 h-5 bg-gray-300 dark:bg-gray-700 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-blue-600"></div>
+            </label>
+          </td>
+          <td class="p-4 text-right">
+            <button onclick="deleteProduct('${p.id}')" class="text-red-500 hover:text-red-700 p-1.5 rounded-full hover:bg-red-500/10 apple-spring">
+              <i data-lucide="trash-2" class="w-4 h-4"></i>
+            </button>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    function togglePublish(prodId, isChecked) {
+      var prod = WORKSHOP_DATA.productos.find(function(p) { return String(p.id) === String(prodId); });
+      if (prod) prod.publicadoTienda = isChecked;
+      localStorage.setItem('tuti_local_prods', JSON.stringify(WORKSHOP_DATA.productos));
+
+      var backendUrl = localStorage.getItem('tuti_backend_url') || DEFAULT_BACKEND_URL;
+      if (backendUrl.indexOf('REEMPLAZAR') === -1) {
+        fetch(backendUrl, {
+          method: 'POST',
+          body: JSON.stringify({ action: 'toggleProductPublish', id: prodId, publicadoTienda: isChecked })
+        });
+      }
+      renderKPIs();
+    }
+
+    function deleteProduct(prodId) {
+      if (!confirm('¿Eliminar este producto del catálogo?')) return;
+      WORKSHOP_DATA.productos = WORKSHOP_DATA.productos.filter(function(p) { return String(p.id) !== String(prodId); });
+      localStorage.setItem('tuti_local_prods', JSON.stringify(WORKSHOP_DATA.productos));
+
+      var backendUrl = localStorage.getItem('tuti_backend_url') || DEFAULT_BACKEND_URL;
+      if (backendUrl.indexOf('REEMPLAZAR') === -1) {
+        fetch(backendUrl, {
+          method: 'POST',
+          body: JSON.stringify({ action: 'deleteProduct', id: prodId })
+        });
+      }
+      renderProductsTable();
+      renderKPIs();
+    }
+
+    // -------------------------------------------------------------
+    // RENDER BOBINAS DE FILAMENTO
+    // -------------------------------------------------------------
+    function renderFilamentsGrid() {
+      var grid = document.getElementById('filamentsGrid');
+      grid.innerHTML = '';
+
+      WORKSHOP_DATA.filamentos.forEach(function(f) {
+        var total = Number(f.pesoTotalGramos) || 1000;
+        var rest = Number(f.pesoRestanteGramos) || 0;
+        var pct = Math.min(100, Math.max(0, (rest / total) * 100));
+        var isLow = rest < 150;
+
+        var card = document.createElement('div');
+        card.className = 'p-5 rounded-3xl bg-white/80 dark:bg-apple-cardDark/80 backdrop-blur-xl border border-black/[0.06] dark:border-white/[0.08] shadow-sm flex flex-col justify-between';
+
+        card.innerHTML = `
+          <div>
+            <div class="flex justify-between items-start mb-3">
+              <div>
+                <span class="text-[10px] font-bold text-blue-600 dark:text-blue-400 uppercase tracking-wider">${f.marca} · ${f.tipo}</span>
+                <h4 class="font-bold text-base mt-0.5">${f.color}</h4>
+              </div>
+              <span class="text-xs font-semibold">$ ${(Number(f.costoPorGramo) || 0).toFixed(1)} /g</span>
+            </div>
+
+            <!-- Barra de Progreso Apple -->
+            <div class="space-y-1.5 my-4">
+              <div class="flex justify-between text-[11px] text-apple-grayMuted font-medium">
+                <span>Disponible</span>
+                <span class="font-bold ${isLow ? 'text-red-500' : 'text-black dark:text-white'}">${rest}g / ${total}g</span>
+              </div>
+              <div class="w-full h-2.5 rounded-full bg-black/5 dark:bg-white/10 overflow-hidden">
+                <div class="h-full rounded-full ${isLow ? 'bg-red-500' : 'bg-blue-600'}" style="width: ${pct}%"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="flex items-center justify-between pt-3 border-t border-black/[0.04] dark:border-white/[0.06]">
+            <button onclick="consumeFilament('${f.id}')" class="px-3 py-1.5 rounded-full bg-black/5 dark:bg-white/10 hover:bg-black/10 text-xs font-semibold apple-spring flex items-center gap-1">
+              <i data-lucide="minus-circle" class="w-3.5 h-3.5"></i>
+              <span>Pesar / Descontar</span>
+            </button>
+
+            <button onclick="deleteFilament('${f.id}')" class="text-red-500 hover:text-red-700 p-1.5 rounded-full hover:bg-red-500/10 apple-spring">
+              <i data-lucide="trash-2" class="w-4 h-4"></i>
+            </button>
+          </div>
+        `;
+        grid.appendChild(card);
+      });
+      lucide.createIcons();
+    }
+
+    function consumeFilament(filId) {
+      var f = WORKSHOP_DATA.filamentos.find(function(item) { return String(item.id) === String(filId); });
+      if (!f) return;
+
+      var usedGrams = prompt(`¿Cuántos gramos consumió la última impresión con ${f.color}?`, '50');
+      if (!usedGrams || isNaN(usedGrams) || Number(usedGrams) <= 0) return;
+
+      f.pesoRestanteGramos = Math.max(0, (Number(f.pesoRestanteGramos) || 0) - Number(usedGrams));
+      localStorage.setItem('tuti_local_fils', JSON.stringify(WORKSHOP_DATA.filamentos));
+
+      var backendUrl = localStorage.getItem('tuti_backend_url') || DEFAULT_BACKEND_URL;
+      if (backendUrl.indexOf('REEMPLAZAR') === -1) {
+        fetch(backendUrl, {
+          method: 'POST',
+          body: JSON.stringify({ action: 'updateFilamentWeight', id: filId, pesoRestanteGramos: f.pesoRestanteGramos })
+        });
+      }
+      renderFilamentsGrid();
+      renderKPIs();
+    }
+
+    function deleteFilament(filId) {
+      if (!confirm('¿Eliminar esta bobina del inventario?')) return;
+      WORKSHOP_DATA.filamentos = WORKSHOP_DATA.filamentos.filter(function(f) { return String(f.id) !== String(filId); });
+      localStorage.setItem('tuti_local_fils', JSON.stringify(WORKSHOP_DATA.filamentos));
+
+      var backendUrl = localStorage.getItem('tuti_backend_url') || DEFAULT_BACKEND_URL;
+      if (backendUrl.indexOf('REEMPLAZAR') === -1) {
+        fetch(backendUrl, {
+          method: 'POST',
+          body: JSON.stringify({ action: 'deleteFilament', id: filId })
+        });
+      }
+      renderFilamentsGrid();
+      renderKPIs();
+    }
+
+    // -------------------------------------------------------------
+    // RENDER TABLA PEDIDOS & SINCRONIZACIÓN
+    // -------------------------------------------------------------
+    function renderOrdersTable() {
+      var tbody = document.getElementById('ordersTableBody');
+      tbody.innerHTML = '';
+
+      WORKSHOP_DATA.pedidos.forEach(function(o) {
+        var isSynced = o.sincronizadoFinanzas === true || o.sincronizadoFinanzas === 'true';
+        var tr = document.createElement('tr');
+        tr.className = 'hover:bg-black/[0.02] dark:hover:bg-white/[0.02] transition-colors';
+
+        tr.innerHTML = `
+          <td class="p-4">
+            <p class="font-bold text-xs">${o.clienteNombre || 'S/N'}</p>
+            <p class="text-[10px] text-apple-grayMuted">${o.fecha || ''}</p>
+          </td>
+          <td class="p-4">
+            <p class="font-semibold text-xs">${o.productoNombre || 'Pedido'}</p>
+            <p class="text-[10px] text-apple-grayMuted">${o.color || ''}</p>
+          </td>
+          <td class="p-4 font-bold text-xs">$ ${(Number(o.total) || 0).toLocaleString('es-AR')}</td>
+          <td class="p-4">
+            <select onchange="updateOrderStatus('${o.id}', this.value)" class="px-2.5 py-1 rounded-full text-xs font-semibold bg-black/5 dark:bg-white/10 border-0 focus:ring-1 focus:ring-blue-500">
+              <option value="Pendiente" ${o.estado === 'Pendiente' ? 'selected' : ''}>⏳ Pendiente</option>
+              <option value="Imprimiendo" ${o.estado === 'Imprimiendo' ? 'selected' : ''}>🖨️ Imprimiendo</option>
+              <option value="Listo para entregar" ${o.estado === 'Listo para entregar' ? 'selected' : ''}>📦 Listo</option>
+              <option value="Entregado" ${o.estado === 'Entregado' ? 'selected' : ''}>✅ Entregado y Cobrado</option>
+            </select>
+          </td>
+          <td class="p-4 text-center">
+            ${isSynced 
+              ? '<span class="inline-flex items-center gap-1 text-emerald-600 font-semibold text-[11px]"><i data-lucide="check-circle" class="w-3.5 h-3.5"></i> Sincronizado</span>'
+              : `<button onclick="syncOrderToFinance('${o.id}')" class="px-3 py-1 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-semibold apple-spring flex items-center gap-1 mx-auto shadow-sm">
+                  <i data-lucide="send" class="w-3 h-3"></i>
+                  <span>Enviar a Finanzas</span>
+                 </button>`
+            }
+          </td>
+          <td class="p-4 text-right">
+            <button onclick="deleteOrder('${o.id}')" class="text-red-500 hover:text-red-700 p-1.5 rounded-full hover:bg-red-500/10 apple-spring">
+              <i data-lucide="trash-2" class="w-4 h-4"></i>
+            </button>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+      lucide.createIcons();
+    }
+
+    function updateOrderStatus(orderId, newStatus) {
+      var o = WORKSHOP_DATA.pedidos.find(function(item) { return String(item.id) === String(orderId); });
+      if (o) o.estado = newStatus;
+      localStorage.setItem('tuti_local_orders', JSON.stringify(WORKSHOP_DATA.pedidos));
+
+      var backendUrl = localStorage.getItem('tuti_backend_url') || DEFAULT_BACKEND_URL;
+      if (backendUrl.indexOf('REEMPLAZAR') === -1) {
+        fetch(backendUrl, {
+          method: 'POST',
+          body: JSON.stringify({ action: 'updateOrderStatus', id: orderId, estado: newStatus })
+        });
+      }
+      renderKPIs();
+    }
+
+    // -------------------------------------------------------------
+    // SINCRONIZADOR A FINANZAS PERSONALES (BOTÓN CLAVE)
+    // -------------------------------------------------------------
+    function syncOrderToFinance(orderId) {
+      var order = WORKSHOP_DATA.pedidos.find(function(item) { return String(item.id) === String(orderId); });
+      if (!order) return;
+
+      var backendUrl = localStorage.getItem('tuti_backend_url') || DEFAULT_BACKEND_URL;
+
+      if (backendUrl.indexOf('REEMPLAZAR') !== -1) {
+        order.sincronizadoFinanzas = true;
+        localStorage.setItem('tuti_local_orders', JSON.stringify(WORKSHOP_DATA.pedidos));
+        renderOrdersTable();
+        alert('✅ [Modo Demo] Pedido sincronizado con éxito a la categoría Tuti Regalos 🤓 en tus Finanzas.');
+        return;
+      }
+
+      fetch(backendUrl, {
+        method: 'POST',
+        body: JSON.stringify({ action: 'syncOrderToFinance', order: order, account: 'mercadopago' })
+      })
+      .then(function(res) { return res.json(); })
+      .then(function(data) {
+        if (data.ok) {
+          order.sincronizadoFinanzas = true;
+          renderOrdersTable();
+          alert('🚀 ¡Venta registrada e impactada automáticamente en tus Finanzas Personales!');
+        } else {
+          alert('Error al sincronizar: ' + data.error);
+        }
+      })
+      .catch(function(err) {
+        alert('Error de conexión: ' + err);
+      });
+    }
+
+    function deleteOrder(orderId) {
+      if (!confirm('¿Eliminar este pedido?')) return;
+      WORKSHOP_DATA.pedidos = WORKSHOP_DATA.pedidos.filter(function(o) { return String(o.id) !== String(orderId); });
+      localStorage.setItem('tuti_local_orders', JSON.stringify(WORKSHOP_DATA.pedidos));
+
+      var backendUrl = localStorage.getItem('tuti_backend_url') || DEFAULT_BACKEND_URL;
+      if (backendUrl.indexOf('REEMPLAZAR') === -1) {
+        fetch(backendUrl, {
+          method: 'POST',
+          body: JSON.stringify({ action: 'deleteOrder', id: orderId })
+        });
+      }
+      renderOrdersTable();
+      renderKPIs();
+    }
+
+    // -------------------------------------------------------------
+    // CALCULADORA DE RENTABILIDAD
+    // -------------------------------------------------------------
+    function runCalculator() {
+      var gramos = Number(document.getElementById('calcGramos').value) || 0;
+      var horas = Number(document.getElementById('calcHoras').value) || 0;
+      var margen = Number(document.getElementById('calcMargen').value) || 300;
+
+      // Promedio costo filamento por gramo (~$22 ARS) + electricidad (~$200/h máquina)
+      var costoFilamento = gramos * 22;
+      var costoLuz = horas * 250;
+      var costoTotal = costoFilamento + costoLuz;
+
+      var precioSugerido = costoTotal * (1 + (margen / 100));
+      var gananciaNeta = precioSugerido - costoTotal;
+
+      document.getElementById('calcCostoTotal').textContent = '$ ' + Math.round(costoTotal).toLocaleString('es-AR');
+      document.getElementById('calcGananciaNeta').textContent = '$ ' + Math.round(gananciaNeta).toLocaleString('es-AR');
+      document.getElementById('calcPrecioSugerido').textContent = '$ ' + Math.round(precioSugerido).toLocaleString('es-AR');
+    }
+
+    // -------------------------------------------------------------
+    // MODALES Y FORMULARIOS
+    // -------------------------------------------------------------
+    function openProductFormModal() {
+      document.getElementById('productFormModal').classList.remove('hidden');
+      lucide.createIcons();
+    }
+    function closeProductFormModal() {
+      document.getElementById('productFormModal').classList.add('hidden');
+    }
+
+    function saveProductForm() {
+      var nombre = document.getElementById('prodFormNombre').value.trim();
+      var precio = Number(document.getElementById('prodFormPrecio').value) || 0;
+      if (!nombre || precio <= 0) {
+        alert('Por favor ingresa un nombre y precio válido.');
+        return;
+      }
+
+      var newProd = {
+        id: 'prod_' + Date.now().toString(36),
+        nombre: nombre,
+        categoria: document.getElementById('prodFormCategoria').value,
+        precioVenta: precio,
+        pesoGramos: Number(document.getElementById('prodFormPeso').value) || 0,
+        tiempoMinutos: Number(document.getElementById('prodFormTiempo').value) || 0,
+        imagenUrl: document.getElementById('prodFormImagen').value.trim() || 'https://images.unsplash.com/photo-1588776814546-1ffcf47267a5?w=600',
+        descripcion: document.getElementById('prodFormDesc').value.trim(),
+        publicadoTienda: document.getElementById('prodFormPublicado').checked
+      };
+
+      WORKSHOP_DATA.productos.push(newProd);
+      localStorage.setItem('tuti_local_prods', JSON.stringify(WORKSHOP_DATA.productos));
+
+      var backendUrl = localStorage.getItem('tuti_backend_url') || DEFAULT_BACKEND_URL;
+      if (backendUrl.indexOf('REEMPLAZAR') === -1) {
+        fetch(backendUrl, {
+          method: 'POST',
+          body: JSON.stringify({ action: 'saveProduct', product: newProd })
+        });
+      }
+
+      closeProductFormModal();
+      renderProductsTable();
+      renderKPIs();
+      alert('✅ ¡Producto guardado y sincronizado con la tienda online!');
+    }
+
+    function openFilamentFormModal() {
+      document.getElementById('filamentFormModal').classList.remove('hidden');
+      lucide.createIcons();
+    }
+    function closeFilamentFormModal() {
+      document.getElementById('filamentFormModal').classList.add('hidden');
+    }
+
+    function saveFilamentForm() {
+      var marca = document.getElementById('filFormMarca').value.trim();
+      var color = document.getElementById('filFormColor').value.trim();
+      var costo = Number(document.getElementById('filFormCosto').value) || 0;
+      var pesoTotal = Number(document.getElementById('filFormPesoTotal').value) || 1000;
+
+      if (!marca || !color || costo <= 0) {
+        alert('Ingresa marca, color y costo de la bobina.');
+        return;
+      }
+
+      var newFil = {
+        id: 'fil_' + Date.now().toString(36),
+        marca: marca,
+        tipo: document.getElementById('filFormTipo').value,
+        color: color,
+        pesoTotalGramos: pesoTotal,
+        pesoRestanteGramos: pesoTotal,
+        costoBobina: costo,
+        costoPorGramo: (costo / pesoTotal)
+      };
+
+      WORKSHOP_DATA.filamentos.push(newFil);
+      localStorage.setItem('tuti_local_fils', JSON.stringify(WORKSHOP_DATA.filamentos));
+
+      var backendUrl = localStorage.getItem('tuti_backend_url') || DEFAULT_BACKEND_URL;
+      var syncExpense = document.getElementById('filSyncExpenseCheck').checked;
+
+      if (backendUrl.indexOf('REEMPLAZAR') === -1) {
+        fetch(backendUrl, {
+          method: 'POST',
+          body: JSON.stringify({ action: 'saveFilament', filament: newFil })
+        });
+
+        if (syncExpense) {
+          fetch(backendUrl, {
+            method: 'POST',
+            body: JSON.stringify({ action: 'syncFilamentExpenseToFinance', filament: newFil, account: 'mercadopago' })
+          });
+        }
+      }
+
+      closeFilamentFormModal();
+      renderFilamentsGrid();
+      renderKPIs();
+      alert('✅ Bobina agregada al stock' + (syncExpense ? ' y gasto enviado a tus Finanzas Personales.' : '.'));
+    }
+
+    function openOrderFormModal() {
+      document.getElementById('orderFormModal').classList.remove('hidden');
+      lucide.createIcons();
+    }
+    function closeOrderFormModal() {
+      document.getElementById('orderFormModal').classList.add('hidden');
+    }
+
+    function saveOrderForm() {
+      var cliente = document.getElementById('orderFormCliente').value.trim();
+      var producto = document.getElementById('orderFormProducto').value.trim();
+      var total = Number(document.getElementById('orderFormTotal').value) || 0;
+
+      if (!cliente || !producto || total <= 0) {
+        alert('Completa los campos del pedido.');
+        return;
+      }
+
+      var newOrder = {
+        id: 'ped_' + Date.now().toString(36),
+        clienteNombre: cliente,
+        productoNombre: producto,
+        color: document.getElementById('orderFormColor').value.trim() || 'Estándar',
+        total: total,
+        estado: 'Pendiente',
+        sincronizadoFinanzas: false,
+        fecha: new Date().toISOString().slice(0, 10)
+      };
+
+      WORKSHOP_DATA.pedidos.unshift(newOrder);
+      localStorage.setItem('tuti_local_orders', JSON.stringify(WORKSHOP_DATA.pedidos));
+
+      var backendUrl = localStorage.getItem('tuti_backend_url') || DEFAULT_BACKEND_URL;
+      if (backendUrl.indexOf('REEMPLAZAR') === -1) {
+        fetch(backendUrl, {
+          method: 'POST',
+          body: JSON.stringify({ action: 'saveOrder', order: newOrder })
+        });
+      }
+
+      closeOrderFormModal();
+      renderOrdersTable();
+      renderKPIs();
+    }
+
+    // -------------------------------------------------------------
+    // CONFIGURACIÓN BACKEND
+    // -------------------------------------------------------------
+    function openConfigModal() {
+      document.getElementById('cfgBackendUrl').value = localStorage.getItem('tuti_backend_url') || '';
+      document.getElementById('configModal').classList.remove('hidden');
+    }
+
+    function closeConfigModal() {
+      document.getElementById('configModal').classList.add('hidden');
+    }
+
+    function saveConfig() {
+      var url = document.getElementById('cfgBackendUrl').value.trim();
+      if (url) localStorage.setItem('tuti_backend_url', url);
+      closeConfigModal();
+      fetchWorkshopData();
+      alert('✅ Conexión guardada con éxito.');
+    }
+  </script>
+</body>
+</html>
