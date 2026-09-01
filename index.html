@@ -265,8 +265,10 @@
       { name: 'Verde Glow', hex: '#22c55e', border: 'border-green-500' }
     ];
 
-    // Catálogo con las 3 categorías requeridas
-    var CATALOG_PRODUCTS = [
+    // -------------------------------------------------------------
+    // CATÁLOGO BASE DE CREACIONES (3 CATEGORÍAS)
+    // -------------------------------------------------------------
+    var DEFAULT_SEED_PRODUCTS = [
       // 🎲 1. Juegos de mesa
       {
         id: 'prod_juego_1',
@@ -276,7 +278,8 @@
         imagenUrl: 'https://images.unsplash.com/photo-1610890716171-6b1bb98ffd09?w=600&auto=format&fit=crop&q=80',
         descripcion: 'Torre de dados con textura de piedra y rampa helicoidal silenciosa. Asegura tiradas 100% aleatorias y sin desorden en la mesa.',
         baseColor: 'Negro Mate',
-        detailColor: 'Oro Seda'
+        detailColor: 'Oro Seda',
+        publicadoTienda: true
       },
       {
         id: 'prod_juego_2',
@@ -286,7 +289,8 @@
         imagenUrl: 'https://images.unsplash.com/photo-1529699211952-734e80c4d42b?w=600&auto=format&fit=crop&q=80',
         descripcion: 'Set de ajedrez completo con diseño geométrico y tablero modular encastrable. Piezas con peso balanceado y base suave.',
         baseColor: 'Mármol Nórdico',
-        detailColor: 'Negro Mate'
+        detailColor: 'Negro Mate',
+        publicadoTienda: true
       },
       {
         id: 'prod_juego_3',
@@ -296,7 +300,8 @@
         imagenUrl: 'https://images.unsplash.com/photo-1606167668584-78701c57f13d?w=600&auto=format&fit=crop&q=80',
         descripcion: 'Bandeja clasificadora para cartas, dados y fichas (ideal para Catan, rol y juegos de cartas). Ranuras antideslizantes.',
         baseColor: 'Azul Eléctrico',
-        detailColor: 'Blanco Luna'
+        detailColor: 'Blanco Luna',
+        publicadoTienda: true
       },
 
       // 💡 2. Lámparas
@@ -308,7 +313,8 @@
         imagenUrl: 'https://images.unsplash.com/photo-1534447677768-be436bb09401?w=600&auto=format&fit=crop&q=80',
         descripcion: 'Lámpara esférica con relieve topográfico real de los cráteres lunares. Incluye base geométrica de soporte.',
         baseColor: 'Blanco Luna',
-        detailColor: 'Oro Seda'
+        detailColor: 'Oro Seda',
+        publicadoTienda: true
       },
       {
         id: 'prod_lamp_2',
@@ -318,7 +324,8 @@
         imagenUrl: 'https://images.unsplash.com/photo-1507473885765-e6ed057f782c?w=600&auto=format&fit=crop&q=80',
         descripcion: 'Diseño paramétrico con patrón orgánico que genera proyecciones de sombras envolventes y cálidas en la habitación.',
         baseColor: 'Negro Mate',
-        detailColor: 'Oro Seda'
+        detailColor: 'Oro Seda',
+        publicadoTienda: true
       },
       {
         id: 'prod_lamp_3',
@@ -328,7 +335,8 @@
         imagenUrl: 'https://images.unsplash.com/photo-1513506003901-1e6a229e2d15?w=600&auto=format&fit=crop&q=80',
         descripcion: 'Luz de noche difusa con iluminación suave para escritorios o mesas de luz. Terminación aterciopelada.',
         baseColor: 'Blanco Luna',
-        detailColor: 'Azul Eléctrico'
+        detailColor: 'Azul Eléctrico',
+        publicadoTienda: true
       },
 
       // 🔑 3. Accesorios y cotidianos
@@ -340,7 +348,8 @@
         imagenUrl: 'https://images.unsplash.com/photo-1612287233215-09d57a2f1906?w=600&auto=format&fit=crop&q=80',
         descripcion: 'Soporte para auriculares y mandos de PS5, Xbox o Switch. Aporta orden y estilo a tu setup gamer o de trabajo.',
         baseColor: 'Negro Mate',
-        detailColor: 'Rojo Rubí'
+        detailColor: 'Rojo Rubí',
+        publicadoTienda: true
       },
       {
         id: 'prod_acc_2',
@@ -350,7 +359,8 @@
         imagenUrl: 'https://images.unsplash.com/photo-1588776814546-1ffcf47267a5?w=600&auto=format&fit=crop&q=80',
         descripcion: 'Escaneable al instante con la cámara de Spotify para reproducir tu canción favorita. Opción de nombres grabados al dorso.',
         baseColor: 'Negro Mate',
-        detailColor: 'Blanco Luna'
+        detailColor: 'Blanco Luna',
+        publicadoTienda: true
       },
       {
         id: 'prod_acc_3',
@@ -360,49 +370,97 @@
         imagenUrl: 'https://images.unsplash.com/photo-1485955900006-10f4d324d411?w=600&auto=format&fit=crop&q=80',
         descripcion: 'Diseño poligonal moderno para suculentas y cactus. Incluye sistema interno de drenaje inteligente.',
         baseColor: 'Mármol Nórdico',
-        detailColor: 'Verde Glow'
+        detailColor: 'Verde Glow',
+        publicadoTienda: true
       }
     ];
 
-    // Estado de selección de colores por producto
+    var CATALOG_PRODUCTS = [];
     var PRODUCT_SELECTIONS = {};
-
     var CART = JSON.parse(localStorage.getItem('tuti_cart') || '[]');
+
+    // Normalizador de categorías para que coincidan con las 3 principales
+    function normalizeCategory(cat) {
+      var c = String(cat || '').toLowerCase();
+      if (c.indexOf('juego') !== -1 || c.indexOf('mesa') !== -1 || c.indexOf('gamer') !== -1 || c.indexOf('setup') !== -1) {
+        return 'Juegos de mesa';
+      }
+      if (c.indexOf('lámpara') !== -1 || c.indexOf('lampara') !== -1 || c.indexOf('deco') !== -1 || c.indexOf('luz') !== -1 || c.indexOf('nube') !== -1 || c.indexOf('luna') !== -1 || c.indexOf('litofania') !== -1 || c.indexOf('litofanía') !== -1) {
+        return 'Lámparas';
+      }
+      return 'Accesorios y cotidianos';
+    }
+
+    // Carga de catálogo con sincronización en tiempo real desde el Taller
+    function loadStoreProducts() {
+      var localProds = JSON.parse(localStorage.getItem('tuti_local_prods') || 'null');
+      
+      var rawList = [];
+      if (localProds && Array.isArray(localProds) && localProds.length > 0) {
+        rawList = localProds;
+      } else {
+        rawList = DEFAULT_SEED_PRODUCTS;
+      }
+
+      // Filtrar solo productos con switch publicado en true
+      CATALOG_PRODUCTS = rawList.filter(function(p) {
+        return p.publicadoTienda === true || p.publicadoTienda === 'true' || p.publicadoTienda === 1 || p.publicadoTienda === undefined;
+      }).map(function(p) {
+        p.categoria = normalizeCategory(p.categoria);
+        return p;
+      });
+
+      initProductSelections();
+      renderCatalog(getCurrentFilteredProducts());
+      document.getElementById('catalogLoading').classList.add('hidden');
+
+      // Si hay backend configurado, sincronizar también desde Google Sheets
+      var backendUrl = localStorage.getItem('tuti_backend_url') || DEFAULT_BACKEND_URL;
+      if (backendUrl && backendUrl.indexOf('AKfy') !== -1 && backendUrl.indexOf('REEMPLAZAR') === -1) {
+        fetch(backendUrl, {
+          method: 'POST',
+          body: JSON.stringify({ action: 'getStoreCatalog' })
+        })
+        .then(function(res) { return res.json(); })
+        .then(function(data) {
+          if (data.ok && data.productos && data.productos.length > 0) {
+            CATALOG_PRODUCTS = data.productos.map(function(p) {
+              p.categoria = normalizeCategory(p.categoria);
+              return p;
+            });
+            initProductSelections();
+            renderCatalog(getCurrentFilteredProducts());
+          }
+        })
+        .catch(function(err) {
+          console.warn('Conexión backend en espera, usando catálogo local sincronizado.');
+        });
+      }
+    }
 
     window.addEventListener('DOMContentLoaded', function() {
       lucide.createIcons();
       initTheme();
-      initProductSelections();
-      renderCatalog(CATALOG_PRODUCTS);
-      document.getElementById('catalogLoading').classList.add('hidden');
+      loadStoreProducts();
       updateCartUI();
     });
 
-    function initTheme() {
-      if (localStorage.theme === 'dark' || (!('theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
-        document.documentElement.classList.add('dark');
-      } else {
-        document.documentElement.classList.remove('dark');
-      }
-    }
-
-    function toggleTheme() {
-      if (document.documentElement.classList.contains('dark')) {
-        document.documentElement.classList.remove('dark');
-        localStorage.theme = 'light';
-      } else {
-        document.documentElement.classList.add('dark');
-        localStorage.theme = 'dark';
-      }
-      lucide.createIcons();
-    }
+    // Sincronización automática al volver a la pestaña o al modificar en Taller
+    window.addEventListener('storage', function() {
+      loadStoreProducts();
+    });
+    window.addEventListener('focus', function() {
+      loadStoreProducts();
+    });
 
     function initProductSelections() {
       CATALOG_PRODUCTS.forEach(function(p) {
-        PRODUCT_SELECTIONS[p.id] = {
-          baseColor: p.baseColor || 'Negro Mate',
-          detailColor: p.detailColor || 'Oro Seda'
-        };
+        if (!PRODUCT_SELECTIONS[p.id]) {
+          PRODUCT_SELECTIONS[p.id] = {
+            baseColor: p.baseColor || 'Negro Mate',
+            detailColor: p.detailColor || 'Oro Seda'
+          };
+        }
       });
     }
 
