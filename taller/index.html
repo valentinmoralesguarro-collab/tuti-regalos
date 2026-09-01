@@ -75,11 +75,8 @@
         <button onclick="switchTab('catalogo')" class="tab-btn px-4 py-1.5 rounded-full text-xs font-medium text-apple-grayMuted hover:text-black dark:hover:text-white transition-all" data-tab="catalogo">
           📦 Catálogo & Tienda
         </button>
-        <button onclick="switchTab('filamentos')" class="tab-btn px-4 py-1.5 rounded-full text-xs font-medium text-apple-grayMuted hover:text-black dark:hover:text-white transition-all" data-tab="filamentos">
-          🧵 Filamentos
-        </button>
         <button onclick="switchTab('pedidos')" class="tab-btn px-4 py-1.5 rounded-full text-xs font-medium text-apple-grayMuted hover:text-black dark:hover:text-white transition-all" data-tab="pedidos">
-          🛒 Pedidos
+          🛒 Pedidos & Finanzas
         </button>
       </nav>
 
@@ -110,7 +107,6 @@
   <div class="md:hidden flex p-2 border-b border-black/[0.05] dark:border-white/[0.08] bg-white/50 dark:bg-apple-cardDark/50 backdrop-blur-md overflow-x-auto gap-2">
     <button onclick="switchTab('dashboard')" class="tab-btn-mob px-3 py-1 rounded-full text-xs font-semibold bg-blue-600 text-white shrink-0" data-tab="dashboard">📊 Resumen</button>
     <button onclick="switchTab('catalogo')" class="tab-btn-mob px-3 py-1 rounded-full text-xs font-medium text-apple-grayMuted shrink-0" data-tab="catalogo">📦 Catálogo</button>
-    <button onclick="switchTab('filamentos')" class="tab-btn-mob px-3 py-1 rounded-full text-xs font-medium text-apple-grayMuted shrink-0" data-tab="filamentos">🧵 Filamentos</button>
     <button onclick="switchTab('pedidos')" class="tab-btn-mob px-3 py-1 rounded-full text-xs font-medium text-apple-grayMuted shrink-0" data-tab="pedidos">🛒 Pedidos</button>
   </div>
 
@@ -139,18 +135,6 @@
           <span class="text-[10px] text-apple-grayMuted mt-1 block" id="kpiVentasSubtext">0 pedidos registrados</span>
         </div>
 
-        <!-- Filamento Disponible -->
-        <div class="p-5 rounded-3xl bg-white/80 dark:bg-apple-cardDark/80 backdrop-blur-xl border border-black/[0.06] dark:border-white/[0.08] shadow-sm">
-          <div class="flex items-center justify-between text-apple-grayMuted mb-2">
-            <span class="text-xs font-semibold uppercase">Stock Filamento</span>
-            <div class="w-7 h-7 rounded-full bg-blue-500/10 text-blue-500 flex items-center justify-center">
-              <i data-lucide="layers" class="w-3.5 h-3.5"></i>
-            </div>
-          </div>
-          <p class="text-2xl sm:text-3xl font-extrabold" id="kpiTotalGramos">0 g</p>
-          <span class="text-[10px] text-apple-grayMuted mt-1 block" id="kpiBobinasSubtext">0 bobinas activas</span>
-        </div>
-
         <!-- Pedidos Activos -->
         <div class="p-5 rounded-3xl bg-white/80 dark:bg-apple-cardDark/80 backdrop-blur-xl border border-black/[0.06] dark:border-white/[0.08] shadow-sm">
           <div class="flex items-center justify-between text-apple-grayMuted mb-2">
@@ -167,12 +151,24 @@
         <div class="p-5 rounded-3xl bg-white/80 dark:bg-apple-cardDark/80 backdrop-blur-xl border border-black/[0.06] dark:border-white/[0.08] shadow-sm">
           <div class="flex items-center justify-between text-apple-grayMuted mb-2">
             <span class="text-xs font-semibold uppercase">Tienda Online</span>
-            <div class="w-7 h-7 rounded-full bg-purple-500/10 text-purple-500 flex items-center justify-center">
+            <div class="w-7 h-7 rounded-full bg-blue-500/10 text-blue-500 flex items-center justify-center">
               <i data-lucide="globe" class="w-3.5 h-3.5"></i>
             </div>
           </div>
           <p class="text-2xl sm:text-3xl font-extrabold" id="kpiPublicadosTienda">0</p>
-          <span class="text-[10px] text-apple-grayMuted mt-1 block">Visibles en Tuti Regalos</span>
+          <span class="text-[10px] text-apple-grayMuted mt-1 block">Modelos activos</span>
+        </div>
+
+        <!-- Pedidos Entregados -->
+        <div class="p-5 rounded-3xl bg-white/80 dark:bg-apple-cardDark/80 backdrop-blur-xl border border-black/[0.06] dark:border-white/[0.08] shadow-sm">
+          <div class="flex items-center justify-between text-apple-grayMuted mb-2">
+            <span class="text-xs font-semibold uppercase">Entregados</span>
+            <div class="w-7 h-7 rounded-full bg-purple-500/10 text-purple-500 flex items-center justify-center">
+              <i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i>
+            </div>
+          </div>
+          <p class="text-2xl sm:text-3xl font-extrabold" id="kpiPedidosEntregados">0</p>
+          <span class="text-[10px] text-apple-grayMuted mt-1 block">Trabajos finalizados</span>
         </div>
 
       </div>
@@ -265,31 +261,7 @@
     </section>
 
     <!-- --------------------------------------------------------------------- -->
-    <!-- TAB 3: INVENTARIO DE FILAMENTOS (BOBINAS)                              -->
-    <!-- --------------------------------------------------------------------- -->
-    <section id="tab-filamentos" class="tab-content space-y-6 hidden">
-      
-      <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-        <div>
-          <h2 class="text-xl font-bold">Inventario de Filamentos</h2>
-          <p class="text-xs text-apple-grayMuted">Control de bobinas, cálculo automático de costo por gramo y alerta de reposición.</p>
-        </div>
-
-        <button onclick="openFilamentFormModal()" class="px-5 py-2.5 rounded-full bg-[#0071e3] hover:bg-[#0077ed] text-white text-xs font-semibold flex items-center gap-2 apple-spring shadow-sm">
-          <i data-lucide="plus" class="w-4 h-4"></i>
-          Nueva Bobina
-        </button>
-      </div>
-
-      <!-- Grid de Bobinas -->
-      <div id="filamentsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-        <!-- Bobinas dinámicas -->
-      </div>
-
-    </section>
-
-    <!-- --------------------------------------------------------------------- -->
-    <!-- TAB 4: PEDIDOS & SINCRONIZACIÓN A FINANZAS                            -->
+    <!-- TAB 3: PEDIDOS & SINCRONIZACIÓN A FINANZAS                            -->
     <!-- --------------------------------------------------------------------- -->
     <section id="tab-pedidos" class="tab-content space-y-6 hidden">
       
@@ -343,8 +315,9 @@
       </div>
 
       <input type="hidden" id="prodFormId" />
+      <input type="hidden" id="prodFormImageData" />
 
-      <div class="grid grid-cols-2 gap-3">
+      <div class="grid grid-cols-2 gap-3 max-h-[70vh] overflow-y-auto pr-1">
         <div class="col-span-2">
           <label class="block text-[11px] font-semibold uppercase text-apple-grayMuted mb-1">Nombre del Producto</label>
           <input type="text" id="prodFormNombre" placeholder="Ej: Lámpara Lunar 3D" class="w-full px-3 py-2 rounded-xl bg-black/5 dark:bg-white/5 border border-black/10 dark:border-white/10 text-xs" />
@@ -374,9 +347,72 @@
           <input type="number" id="prodFormTiempo" placeholder="300" class="w-full px-3 py-2 rounded-xl bg-black/5 dark:bg-white/5 border border-black/10 dark:border-white/10 text-xs" />
         </div>
 
-        <div class="col-span-2">
-          <label class="block text-[11px] font-semibold uppercase text-apple-grayMuted mb-1">URL de Imagen</label>
-          <input type="text" id="prodFormImagen" placeholder="https://..." class="w-full px-3 py-2 rounded-xl bg-black/5 dark:bg-white/5 border border-black/10 dark:border-white/10 text-xs" />
+        <!-- 📷 OPCIONES DE IMAGEN: SUBIR DESDE COMPU O URL -->
+        <div class="col-span-2 space-y-2">
+          <label class="block text-[11px] font-semibold uppercase text-apple-grayMuted">Foto del Producto</label>
+          <div class="flex flex-col sm:flex-row gap-2 items-center">
+            <label class="w-full sm:w-auto px-4 py-2 rounded-xl bg-[#0071e3] hover:bg-[#0077ed] text-white text-xs font-semibold cursor-pointer flex items-center justify-center gap-1.5 apple-spring shrink-0 shadow-sm">
+              <i data-lucide="upload" class="w-3.5 h-3.5"></i>
+              <span>Subir desde la compu</span>
+              <input type="file" id="prodFormFileInput" accept="image/*" class="hidden" onchange="handleProductImageFile(event)" />
+            </label>
+            <span class="text-[10px] text-apple-grayMuted">o</span>
+            <input type="text" id="prodFormImagen" placeholder="Pegar URL de imagen..." class="w-full px-3 py-2 rounded-xl bg-black/5 dark:bg-white/5 border border-black/10 dark:border-white/10 text-xs" oninput="handleImageUrlInput()" />
+          </div>
+
+          <!-- Vista Previa de la Imagen -->
+          <div id="prodImgPreviewContainer" class="relative h-32 rounded-2xl overflow-hidden border border-black/10 dark:border-white/10 hidden bg-black/5 flex items-center justify-center">
+            <img id="prodImgPreview" src="" alt="Vista previa" class="h-full w-full object-cover" />
+            <button type="button" onclick="removeProductImage()" class="absolute top-2 right-2 px-2.5 py-1 rounded-full bg-black/70 hover:bg-black text-white text-[10px] font-semibold backdrop-blur-md flex items-center gap-1">
+              <i data-lucide="x" class="w-3 h-3"></i> Quitar foto
+            </button>
+          </div>
+        </div>
+
+        <!-- 🎨 OPCIONES DE COLORES HABILITADOS Y GESTOR DE PALETA -->
+        <div class="col-span-2 p-3.5 rounded-2xl bg-black/[0.03] dark:bg-white/[0.03] border border-black/[0.05] dark:border-white/[0.06] space-y-3">
+          <div class="flex flex-wrap justify-between items-center gap-2">
+            <span class="text-[11px] font-semibold uppercase text-apple-grayMuted">Colores del Producto</span>
+            <div class="flex items-center gap-2">
+              <button type="button" onclick="toggleAddColorForm(true)" class="px-2.5 py-1 rounded-lg bg-blue-600/10 dark:bg-blue-400/10 text-blue-600 dark:text-blue-400 text-[11px] font-bold flex items-center gap-1 hover:bg-blue-600/20 apple-spring">
+                <i data-lucide="plus" class="w-3 h-3"></i>
+                <span>Nuevo Color</span>
+              </button>
+              <button type="button" onclick="selectAllColors(true)" class="text-[10px] text-apple-grayMuted hover:text-black dark:hover:text-white">Marcar todos</button>
+            </div>
+          </div>
+
+          <!-- Formulario Desplegable para Crear / Editar Color -->
+          <div id="customColorFormBox" class="hidden p-3 rounded-xl bg-white dark:bg-[#1c1c1e] border border-blue-500/40 space-y-2 shadow-sm">
+            <div class="flex justify-between items-center">
+              <p class="text-[11px] font-bold text-blue-600 dark:text-blue-400" id="customColorFormTitle">Crear Nuevo Color de Filamento</p>
+              <button type="button" onclick="toggleAddColorForm(false)" class="text-apple-grayMuted hover:text-red-500 text-xs">
+                <i data-lucide="x" class="w-3.5 h-3.5"></i>
+              </button>
+            </div>
+            <input type="hidden" id="editingColorIndex" value="-1" />
+            <div class="flex items-center gap-2">
+              <input type="color" id="newColorHexInput" value="#d4af37" class="w-8 h-8 rounded-lg border-0 cursor-pointer bg-transparent p-0 shrink-0" title="Elegir tono exacto" />
+              <input type="text" id="newColorNameInput" placeholder="Nombre (ej: Cobre Seda, Lila Pastel...)" class="w-full px-3 py-1.5 rounded-lg bg-black/5 dark:bg-white/5 border border-black/10 dark:border-white/10 text-xs" />
+              <button type="button" onclick="saveCustomColor()" class="px-3.5 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold shrink-0">Guardar</button>
+            </div>
+          </div>
+
+          <!-- Lista de Colores Interactiva con Editar y Eliminar -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2" id="colorCheckboxesContainer">
+            <!-- Inyectado dinámicamente -->
+          </div>
+
+          <div class="grid grid-cols-2 gap-2 pt-2.5 border-t border-black/[0.05] dark:border-white/[0.06]">
+            <div>
+              <label class="block text-[10px] font-semibold text-apple-grayMuted uppercase mb-1">Color Base sugerido</label>
+              <select id="prodFormDefaultBase" class="w-full px-2.5 py-1.5 rounded-xl bg-black/5 dark:bg-white/5 border border-black/10 dark:border-white/10 text-xs"></select>
+            </div>
+            <div>
+              <label class="block text-[10px] font-semibold text-apple-grayMuted uppercase mb-1">Color Detalle sugerido</label>
+              <select id="prodFormDefaultDetail" class="w-full px-2.5 py-1.5 rounded-xl bg-black/5 dark:bg-white/5 border border-black/10 dark:border-white/10 text-xs"></select>
+            </div>
+          </div>
         </div>
 
         <div class="col-span-2">
@@ -400,69 +436,7 @@
     </div>
   </div>
 
-  <!-- ========================================================================= -->
-  <!-- MODAL DE ALTA / EDICIÓN DE BOBINA DE FILAMENTO                           -->
-  <!-- ========================================================================= -->
-  <div id="filamentFormModal" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-md hidden">
-    <div class="bg-white dark:bg-apple-cardDark w-full max-w-md rounded-3xl p-6 border border-black/[0.08] dark:border-white/[0.1] shadow-2xl space-y-4">
-      <div class="flex justify-between items-center">
-        <h3 class="font-bold text-base">Nueva Bobina de Filamento</h3>
-        <button onclick="closeFilamentFormModal()" class="w-7 h-7 rounded-full bg-black/5 dark:bg-white/10 flex items-center justify-center">
-          <i data-lucide="x" class="w-4 h-4"></i>
-        </button>
-      </div>
 
-      <input type="hidden" id="filFormId" />
-
-      <div class="space-y-3">
-        <div class="grid grid-cols-2 gap-3">
-          <div>
-            <label class="block text-[11px] font-semibold uppercase text-apple-grayMuted mb-1">Marca</label>
-            <input type="text" id="filFormMarca" placeholder="Ej: Grilon3 / PrintaLot" class="w-full px-3 py-2 rounded-xl bg-black/5 dark:bg-white/5 border border-black/10 dark:border-white/10 text-xs" />
-          </div>
-          <div>
-            <label class="block text-[11px] font-semibold uppercase text-apple-grayMuted mb-1">Tipo</label>
-            <select id="filFormTipo" class="w-full px-3 py-2 rounded-xl bg-black/5 dark:bg-white/5 border border-black/10 dark:border-white/10 text-xs">
-              <option value="PLA">PLA</option>
-              <option value="PLA Silk">PLA Silk (Seda)</option>
-              <option value="PETG">PETG</option>
-              <option value="ABS">ABS</option>
-              <option value="Glow">Glow (Luminiscente)</option>
-            </select>
-          </div>
-        </div>
-
-        <div>
-          <label class="block text-[11px] font-semibold uppercase text-apple-grayMuted mb-1">Color / Acabado</label>
-          <input type="text" id="filFormColor" placeholder="Ej: Negro Mate / Oro Seda" class="w-full px-3 py-2 rounded-xl bg-black/5 dark:bg-white/5 border border-black/10 dark:border-white/10 text-xs" />
-        </div>
-
-        <div class="grid grid-cols-2 gap-3">
-          <div>
-            <label class="block text-[11px] font-semibold uppercase text-apple-grayMuted mb-1">Peso Total (g)</label>
-            <input type="number" id="filFormPesoTotal" value="1000" class="w-full px-3 py-2 rounded-xl bg-black/5 dark:bg-white/5 border border-black/10 dark:border-white/10 text-xs" />
-          </div>
-          <div>
-            <label class="block text-[11px] font-semibold uppercase text-apple-grayMuted mb-1">Costo Bobina ($ ARS)</label>
-            <input type="number" id="filFormCosto" placeholder="20000" class="w-full px-3 py-2 rounded-xl bg-black/5 dark:bg-white/5 border border-black/10 dark:border-white/10 text-xs font-semibold" />
-          </div>
-        </div>
-
-        <div class="flex items-center justify-between p-3 rounded-2xl bg-emerald-500/10 border border-emerald-500/20">
-          <div>
-            <p class="text-xs font-semibold text-emerald-600 dark:text-emerald-400">¿Registrar compra en Finanzas?</p>
-            <p class="text-[10px] text-apple-grayMuted">Anota el gasto en la categoría 'Tuti Regalos 🤖'</p>
-          </div>
-          <input type="checkbox" id="filSyncExpenseCheck" class="w-5 h-5 rounded accent-emerald-600" checked />
-        </div>
-      </div>
-
-      <div class="pt-2 flex justify-end gap-2">
-        <button onclick="closeFilamentFormModal()" class="px-4 py-2 rounded-full text-xs font-medium bg-black/5 dark:bg-white/10">Cancelar</button>
-        <button onclick="saveFilamentForm()" class="px-6 py-2 rounded-full text-xs font-semibold bg-[#0071e3] hover:bg-[#0077ed] text-white">Guardar Bobina</button>
-      </div>
-    </div>
-  </div>
 
   <!-- ========================================================================= -->
   <!-- MODAL DE REGISTRO DE PEDIDO                                               -->
@@ -551,21 +525,14 @@
     // Estado Local de Memoria
     var WORKSHOP_DATA = {
       productos: [],
-      filamentos: [],
       pedidos: []
     };
 
     // Datos semilla de inicio para demostración
     var SEED_PRODUCTS = [
-      { id: 'prod_1', nombre: 'Lámpara Lunar 3D Topográfica', categoria: 'Lámparas & Deco', precioVenta: 18500, pesoGramos: 140, tiempoMinutos: 360, publicadoTienda: true, imagenUrl: 'https://images.unsplash.com/photo-1534447677768-be436bb09401?w=600' },
-      { id: 'prod_2', nombre: 'Soporte Gamer Mando & Auriculares', categoria: 'Gamer & Setup', precioVenta: 14200, pesoGramos: 110, tiempoMinutos: 280, publicadoTienda: true, imagenUrl: 'https://images.unsplash.com/photo-1612287233215-09d57a2f1906?w=600' },
-      { id: 'prod_3', nombre: 'Llavero Spotify Code + Grabado', categoria: 'Regalos & Parejas', precioVenta: 5500, pesoGramos: 25, tiempoMinutos: 45, publicadoTienda: true, imagenUrl: 'https://images.unsplash.com/photo-1588776814546-1ffcf47267a5?w=600' }
-    ];
-
-    var SEED_FILAMENTS = [
-      { id: 'fil_1', marca: 'Grilon3', tipo: 'PLA', color: 'Negro Mate', pesoTotalGramos: 1000, pesoRestanteGramos: 850, costoBobina: 19500, costoPorGramo: 19.5 },
-      { id: 'fil_2', marca: 'PrintaLot', tipo: 'PLA Silk', color: 'Oro Seda', pesoTotalGramos: 1000, pesoRestanteGramos: 620, costoBobina: 24000, costoPorGramo: 24.0 },
-      { id: 'fil_3', marca: 'Grilon3', tipo: 'PLA', color: 'Blanco Luna', pesoTotalGramos: 1000, pesoRestanteGramos: 780, costoBobina: 19500, costoPorGramo: 19.5 }
+      { id: 'prod_1', nombre: 'Lámpara Lunar 3D Topográfica', categoria: 'Lámparas', precioVenta: 18500, pesoGramos: 140, tiempoMinutos: 360, publicadoTienda: true, imagenUrl: 'https://images.unsplash.com/photo-1534447677768-be436bb09401?w=600' },
+      { id: 'prod_2', nombre: 'Soporte Gamer Mando & Auriculares', categoria: 'Accesorios y cotidianos', precioVenta: 14200, pesoGramos: 110, tiempoMinutos: 280, publicadoTienda: true, imagenUrl: 'https://images.unsplash.com/photo-1612287233215-09d57a2f1906?w=600' },
+      { id: 'prod_3', nombre: 'Llavero Spotify Code + Grabado', categoria: 'Accesorios y cotidianos', precioVenta: 5500, pesoGramos: 25, tiempoMinutos: 45, publicadoTienda: true, imagenUrl: 'https://images.unsplash.com/photo-1588776814546-1ffcf47267a5?w=600' }
     ];
 
     var SEED_ORDERS = [
@@ -641,7 +608,6 @@
 
       if (backendUrl.indexOf('REEMPLAZAR') !== -1) {
         WORKSHOP_DATA.productos = JSON.parse(localStorage.getItem('tuti_local_prods')) || SEED_PRODUCTS;
-        WORKSHOP_DATA.filamentos = JSON.parse(localStorage.getItem('tuti_local_fils')) || SEED_FILAMENTS;
         WORKSHOP_DATA.pedidos = JSON.parse(localStorage.getItem('tuti_local_orders')) || SEED_ORDERS;
         renderAll();
         setTimeout(function() { icon.classList.remove('animate-spin'); }, 400);
@@ -657,7 +623,6 @@
         icon.classList.remove('animate-spin');
         if (data.ok) {
           WORKSHOP_DATA.productos = data.productos || [];
-          WORKSHOP_DATA.filamentos = data.filamentos || [];
           WORKSHOP_DATA.pedidos = data.pedidos || [];
           renderAll();
         }
@@ -666,7 +631,6 @@
         icon.classList.remove('animate-spin');
         console.warn('Conexión backend falló, usando datos locales:', err);
         WORKSHOP_DATA.productos = JSON.parse(localStorage.getItem('tuti_local_prods')) || SEED_PRODUCTS;
-        WORKSHOP_DATA.filamentos = JSON.parse(localStorage.getItem('tuti_local_fils')) || SEED_FILAMENTS;
         WORKSHOP_DATA.pedidos = JSON.parse(localStorage.getItem('tuti_local_orders')) || SEED_ORDERS;
         renderAll();
       });
@@ -675,7 +639,6 @@
     function renderAll() {
       renderKPIs();
       renderProductsTable();
-      renderFilamentsGrid();
       renderOrdersTable();
       lucide.createIcons();
     }
@@ -686,29 +649,26 @@
     function renderKPIs() {
       var totalVentas = 0;
       var pedidosActivos = 0;
+      var pedidosEntregados = 0;
 
       WORKSHOP_DATA.pedidos.forEach(function(o) {
         totalVentas += (Number(o.total) || 0);
-        if (o.estado !== 'Entregado' && o.estado !== 'Cancelado') {
+        if (o.estado === 'Entregado') {
+          pedidosEntregados++;
+        } else if (o.estado !== 'Cancelado') {
           pedidosActivos++;
         }
       });
 
-      var totalGramos = 0;
-      WORKSHOP_DATA.filamentos.forEach(function(f) {
-        totalGramos += (Number(f.pesoRestanteGramos) || 0);
-      });
-
       var publicados = WORKSHOP_DATA.productos.filter(function(p) {
-        return p.publicadoTienda === true || p.publicadoTienda === 'true' || p.publicadoTienda === 1;
+        return p.publicadoTienda === true || p.publicadoTienda === 'true' || p.publicadoTienda === 1 || p.publicadoTienda === undefined;
       }).length;
 
       document.getElementById('kpiTotalVentas').textContent = '$ ' + totalVentas.toLocaleString('es-AR');
-      document.getElementById('kpiVentasSubtext').textContent = WORKSHOP_DATA.pedidos.length + ' pedidos en historial';
-      document.getElementById('kpiTotalGramos').textContent = (totalGramos / 1000).toFixed(2) + ' kg';
-      document.getElementById('kpiBobinasSubtext').textContent = WORKSHOP_DATA.filamentos.length + ' bobinas en stock';
+      document.getElementById('kpiVentasSubtext').textContent = WORKSHOP_DATA.pedidos.length + ' pedidos registrados';
       document.getElementById('kpiPedidosActivos').textContent = pedidosActivos;
       document.getElementById('kpiPublicadosTienda').textContent = publicados;
+      document.getElementById('kpiPedidosEntregados').textContent = pedidosEntregados;
     }
 
     // -------------------------------------------------------------
@@ -719,7 +679,7 @@
       tbody.innerHTML = '';
 
       WORKSHOP_DATA.productos.forEach(function(p) {
-        var isPublished = p.publicadoTienda === true || p.publicadoTienda === 'true' || p.publicadoTienda === 1;
+        var isPublished = p.publicadoTienda === true || p.publicadoTienda === 'true' || p.publicadoTienda === 1 || p.publicadoTienda === undefined;
         var tr = document.createElement('tr');
         tr.className = 'hover:bg-black/[0.02] dark:hover:bg-white/[0.02] transition-colors';
 
@@ -780,97 +740,6 @@
         });
       }
       renderProductsTable();
-      renderKPIs();
-    }
-
-    // -------------------------------------------------------------
-    // RENDER BOBINAS DE FILAMENTO
-    // -------------------------------------------------------------
-    function renderFilamentsGrid() {
-      var grid = document.getElementById('filamentsGrid');
-      grid.innerHTML = '';
-
-      WORKSHOP_DATA.filamentos.forEach(function(f) {
-        var total = Number(f.pesoTotalGramos) || 1000;
-        var rest = Number(f.pesoRestanteGramos) || 0;
-        var pct = Math.min(100, Math.max(0, (rest / total) * 100));
-        var isLow = rest < 150;
-
-        var card = document.createElement('div');
-        card.className = 'p-5 rounded-3xl bg-white/80 dark:bg-apple-cardDark/80 backdrop-blur-xl border border-black/[0.06] dark:border-white/[0.08] shadow-sm flex flex-col justify-between';
-
-        card.innerHTML = `
-          <div>
-            <div class="flex justify-between items-start mb-3">
-              <div>
-                <span class="text-[10px] font-bold text-blue-600 dark:text-blue-400 uppercase tracking-wider">${f.marca} · ${f.tipo}</span>
-                <h4 class="font-bold text-base mt-0.5">${f.color}</h4>
-              </div>
-              <span class="text-xs font-semibold">$ ${(Number(f.costoPorGramo) || 0).toFixed(1)} /g</span>
-            </div>
-
-            <!-- Barra de Progreso Apple -->
-            <div class="space-y-1.5 my-4">
-              <div class="flex justify-between text-[11px] text-apple-grayMuted font-medium">
-                <span>Disponible</span>
-                <span class="font-bold ${isLow ? 'text-red-500' : 'text-black dark:text-white'}">${rest}g / ${total}g</span>
-              </div>
-              <div class="w-full h-2.5 rounded-full bg-black/5 dark:bg-white/10 overflow-hidden">
-                <div class="h-full rounded-full ${isLow ? 'bg-red-500' : 'bg-blue-600'}" style="width: ${pct}%"></div>
-              </div>
-            </div>
-          </div>
-
-          <div class="flex items-center justify-between pt-3 border-t border-black/[0.04] dark:border-white/[0.06]">
-            <button onclick="consumeFilament('${f.id}')" class="px-3 py-1.5 rounded-full bg-black/5 dark:bg-white/10 hover:bg-black/10 text-xs font-semibold apple-spring flex items-center gap-1">
-              <i data-lucide="minus-circle" class="w-3.5 h-3.5"></i>
-              <span>Pesar / Descontar</span>
-            </button>
-
-            <button onclick="deleteFilament('${f.id}')" class="text-red-500 hover:text-red-700 p-1.5 rounded-full hover:bg-red-500/10 apple-spring">
-              <i data-lucide="trash-2" class="w-4 h-4"></i>
-            </button>
-          </div>
-        `;
-        grid.appendChild(card);
-      });
-      lucide.createIcons();
-    }
-
-    function consumeFilament(filId) {
-      var f = WORKSHOP_DATA.filamentos.find(function(item) { return String(item.id) === String(filId); });
-      if (!f) return;
-
-      var usedGrams = prompt(`¿Cuántos gramos consumió la última impresión con ${f.color}?`, '50');
-      if (!usedGrams || isNaN(usedGrams) || Number(usedGrams) <= 0) return;
-
-      f.pesoRestanteGramos = Math.max(0, (Number(f.pesoRestanteGramos) || 0) - Number(usedGrams));
-      localStorage.setItem('tuti_local_fils', JSON.stringify(WORKSHOP_DATA.filamentos));
-
-      var backendUrl = localStorage.getItem('tuti_backend_url') || DEFAULT_BACKEND_URL;
-      if (backendUrl.indexOf('REEMPLAZAR') === -1) {
-        fetch(backendUrl, {
-          method: 'POST',
-          body: JSON.stringify({ action: 'updateFilamentWeight', id: filId, pesoRestanteGramos: f.pesoRestanteGramos })
-        });
-      }
-      renderFilamentsGrid();
-      renderKPIs();
-    }
-
-    function deleteFilament(filId) {
-      if (!confirm('¿Eliminar esta bobina del inventario?')) return;
-      WORKSHOP_DATA.filamentos = WORKSHOP_DATA.filamentos.filter(function(f) { return String(f.id) !== String(filId); });
-      localStorage.setItem('tuti_local_fils', JSON.stringify(WORKSHOP_DATA.filamentos));
-
-      var backendUrl = localStorage.getItem('tuti_backend_url') || DEFAULT_BACKEND_URL;
-      if (backendUrl.indexOf('REEMPLAZAR') === -1) {
-        fetch(backendUrl, {
-          method: 'POST',
-          body: JSON.stringify({ action: 'deleteFilament', id: filId })
-        });
-      }
-      renderFilamentsGrid();
       renderKPIs();
     }
 
@@ -1013,14 +882,245 @@
     }
 
     // -------------------------------------------------------------
+    // GESTOR DINÁMICO DE PALETA DE COLORES
+    // -------------------------------------------------------------
+    var DEFAULT_COLOR_PALETTE = [
+      { name: 'Negro Mate', hex: '#1c1c1e' },
+      { name: 'Blanco Luna', hex: '#f5f5f7' },
+      { name: 'Oro Seda', hex: '#d4af37' },
+      { name: 'Mármol Nórdico', hex: '#d1d5db' },
+      { name: 'Azul Eléctrico', hex: '#0071e3' },
+      { name: 'Rojo Rubí', hex: '#ef4444' },
+      { name: 'Verde Glow', hex: '#22c55e' }
+    ];
+
+    function getWorkshopColorPalette() {
+      var saved = localStorage.getItem('tuti_custom_colors');
+      if (saved) {
+        try {
+          var parsed = JSON.parse(saved);
+          if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+        } catch(e) {}
+      }
+      return DEFAULT_COLOR_PALETTE;
+    }
+
+    function saveWorkshopColorPalette(palette) {
+      localStorage.setItem('tuti_custom_colors', JSON.stringify(palette));
+    }
+
+    // -------------------------------------------------------------
     // MODALES Y FORMULARIOS
     // -------------------------------------------------------------
     function openProductFormModal() {
+      document.getElementById('prodFormId').value = '';
+      document.getElementById('prodFormNombre').value = '';
+      document.getElementById('prodFormPrecio').value = '';
+      document.getElementById('prodFormPeso').value = '100';
+      document.getElementById('prodFormTiempo').value = '240';
+      document.getElementById('prodFormDesc').value = '';
+      document.getElementById('prodFormImagen').value = '';
+      document.getElementById('prodFormImageData').value = '';
+      document.getElementById('prodFormPublicado').checked = true;
+      document.getElementById('prodImgPreviewContainer').classList.add('hidden');
+      toggleAddColorForm(false);
+
+      initProductModalColors();
       document.getElementById('productFormModal').classList.remove('hidden');
       lucide.createIcons();
     }
+
     function closeProductFormModal() {
       document.getElementById('productFormModal').classList.add('hidden');
+    }
+
+    function initProductModalColors(checkedList, selBase, selDetail) {
+      var palette = getWorkshopColorPalette();
+      var container = document.getElementById('colorCheckboxesContainer');
+      var baseSelect = document.getElementById('prodFormDefaultBase');
+      var detailSelect = document.getElementById('prodFormDefaultDetail');
+
+      container.innerHTML = '';
+      baseSelect.innerHTML = '';
+      detailSelect.innerHTML = '';
+
+      palette.forEach(function(c, idx) {
+        var isChecked = (!checkedList) || (checkedList.indexOf(c.name) !== -1);
+
+        // Tarjeta de Color con Checkbox y Botones Editar/Borrar
+        var card = document.createElement('div');
+        card.className = 'flex items-center justify-between p-2 rounded-xl bg-white dark:bg-black/20 border border-black/[0.06] dark:border-white/[0.08] text-xs transition-colors hover:border-blue-500/50';
+        
+        card.innerHTML = `
+          <label class="flex items-center gap-2 cursor-pointer truncate flex-1 pr-1">
+            <input type="checkbox" value="${c.name}" class="color-check w-4 h-4 rounded accent-blue-600" ${isChecked ? 'checked' : ''} />
+            <span class="w-4 h-4 rounded-full border border-black/20 shrink-0 shadow-inner" style="background-color: ${c.hex}"></span>
+            <span class="truncate font-medium text-[11px]">${c.name}</span>
+          </label>
+          <div class="flex items-center gap-1 shrink-0">
+            <button type="button" onclick="editCustomColor(${idx})" class="p-1 rounded text-apple-grayMuted hover:text-blue-600 hover:bg-black/5 dark:hover:bg-white/10" title="Editar color">
+              <i data-lucide="edit-2" class="w-3 h-3"></i>
+            </button>
+            <button type="button" onclick="deleteCustomColor(${idx})" class="p-1 rounded text-apple-grayMuted hover:text-red-500 hover:bg-black/5 dark:hover:bg-white/10" title="Eliminar color">
+              <i data-lucide="trash" class="w-3 h-3"></i>
+            </button>
+          </div>
+        `;
+        container.appendChild(card);
+
+        // Opciones Base y Detalle
+        var optBase = document.createElement('option');
+        optBase.value = c.name;
+        optBase.textContent = c.name;
+        if (selBase ? selBase === c.name : (c.name === 'Negro Mate' || idx === 0)) optBase.selected = true;
+        baseSelect.appendChild(optBase);
+
+        var optDetail = document.createElement('option');
+        optDetail.value = c.name;
+        optDetail.textContent = c.name;
+        if (selDetail ? selDetail === c.name : (c.name === 'Oro Seda' || idx === 1)) optDetail.selected = true;
+        detailSelect.appendChild(optDetail);
+      });
+
+      lucide.createIcons();
+    }
+
+    function toggleAddColorForm(show) {
+      var box = document.getElementById('customColorFormBox');
+      if (show === undefined) {
+        box.classList.toggle('hidden');
+      } else if (show) {
+        document.getElementById('customColorFormTitle').textContent = 'Crear Nuevo Color de Filamento';
+        document.getElementById('editingColorIndex').value = '-1';
+        document.getElementById('newColorNameInput').value = '';
+        document.getElementById('newColorHexInput').value = '#d4af37';
+        box.classList.remove('hidden');
+      } else {
+        box.classList.add('hidden');
+      }
+      lucide.createIcons();
+    }
+
+    function saveCustomColor() {
+      var name = document.getElementById('newColorNameInput').value.trim();
+      var hex = document.getElementById('newColorHexInput').value.trim() || '#333333';
+      var editIdx = parseInt(document.getElementById('editingColorIndex').value, 10);
+
+      if (!name) {
+        alert('Por favor ingresa un nombre para el color (ej: Cobre Seda).');
+        return;
+      }
+
+      var palette = getWorkshopColorPalette();
+
+      if (editIdx >= 0 && editIdx < palette.length) {
+        palette[editIdx] = { name: name, hex: hex };
+      } else {
+        // Verificar que no exista ya con el mismo nombre
+        var exists = palette.some(function(c) { return c.name.toLowerCase() === name.toLowerCase(); });
+        if (exists) {
+          alert('Ya existe un color con ese nombre.');
+          return;
+        }
+        palette.push({ name: name, hex: hex });
+      }
+
+      saveWorkshopColorPalette(palette);
+      toggleAddColorForm(false);
+      initProductModalColors();
+    }
+
+    function editCustomColor(idx) {
+      var palette = getWorkshopColorPalette();
+      if (!palette[idx]) return;
+
+      document.getElementById('customColorFormTitle').textContent = 'Editar Color: ' + palette[idx].name;
+      document.getElementById('editingColorIndex').value = idx;
+      document.getElementById('newColorNameInput').value = palette[idx].name;
+      document.getElementById('newColorHexInput').value = palette[idx].hex || '#333333';
+      document.getElementById('customColorFormBox').classList.remove('hidden');
+      lucide.createIcons();
+    }
+
+    function deleteCustomColor(idx) {
+      var palette = getWorkshopColorPalette();
+      if (!palette[idx]) return;
+
+      if (!confirm('¿Eliminar el color "' + palette[idx].name + '" de la paleta de colores?')) return;
+
+      palette.splice(idx, 1);
+      if (palette.length === 0) palette = DEFAULT_COLOR_PALETTE.slice(0, 2);
+
+      saveWorkshopColorPalette(palette);
+      initProductModalColors();
+    }
+
+    function selectAllColors(state) {
+      document.querySelectorAll('.color-check').forEach(function(cb) {
+        cb.checked = state;
+      });
+    }
+
+    // Procesador y compresor de fotos subidas desde la computadora
+    function handleProductImageFile(event) {
+      var file = event.target.files[0];
+      if (!file) return;
+
+      var reader = new FileReader();
+      reader.onload = function(e) {
+        var img = new Image();
+        img.onload = function() {
+          // Redimensionar a max 800px para almacenamiento liviano y ultra rápido
+          var canvas = document.createElement('canvas');
+          var maxDim = 800;
+          var width = img.width;
+          var height = img.height;
+
+          if (width > height && width > maxDim) {
+            height = Math.round((height * maxDim) / width);
+            width = maxDim;
+          } else if (height > maxDim) {
+            width = Math.round((width * maxDim) / height);
+            height = maxDim;
+          }
+
+          canvas.width = width;
+          canvas.height = height;
+          var ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, width, height);
+
+          // Calidad JPEG 82%
+          var optimizedDataUrl = canvas.toDataURL('image/jpeg', 0.82);
+
+          document.getElementById('prodFormImageData').value = optimizedDataUrl;
+          document.getElementById('prodFormImagen').value = ''; // Limpiar campo URL
+          document.getElementById('prodImgPreview').src = optimizedDataUrl;
+          document.getElementById('prodImgPreviewContainer').classList.remove('hidden');
+          lucide.createIcons();
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function handleImageUrlInput() {
+      var url = document.getElementById('prodFormImagen').value.trim();
+      if (url) {
+        document.getElementById('prodFormImageData').value = '';
+        document.getElementById('prodImgPreview').src = url;
+        document.getElementById('prodImgPreviewContainer').classList.remove('hidden');
+      } else {
+        document.getElementById('prodImgPreviewContainer').classList.add('hidden');
+      }
+      lucide.createIcons();
+    }
+
+    function removeProductImage() {
+      document.getElementById('prodFormFileInput').value = '';
+      document.getElementById('prodFormImageData').value = '';
+      document.getElementById('prodFormImagen').value = '';
+      document.getElementById('prodImgPreview').src = '';
+      document.getElementById('prodImgPreviewContainer').classList.add('hidden');
     }
 
     function saveProductForm() {
@@ -1031,6 +1131,22 @@
         return;
       }
 
+      // Obtener imagen (archivo subido o URL ingresada)
+      var finalImage = document.getElementById('prodFormImageData').value || 
+                         document.getElementById('prodFormImagen').value.trim() || 
+                         'https://images.unsplash.com/photo-1588776814546-1ffcf47267a5?w=600';
+
+      // Obtener colores habilitados
+      var checkedColors = Array.from(document.querySelectorAll('.color-check:checked')).map(function(cb) {
+        return cb.value;
+      });
+      if (checkedColors.length === 0) {
+        checkedColors = getWorkshopColorPalette().map(function(c) { return c.name; });
+      }
+
+      var defaultBase = document.getElementById('prodFormDefaultBase').value || checkedColors[0] || 'Negro Mate';
+      var defaultDetail = document.getElementById('prodFormDefaultDetail').value || checkedColors[1] || checkedColors[0] || 'Oro Seda';
+
       var newProd = {
         id: 'prod_' + Date.now().toString(36),
         nombre: nombre,
@@ -1038,9 +1154,12 @@
         precioVenta: precio,
         pesoGramos: Number(document.getElementById('prodFormPeso').value) || 0,
         tiempoMinutos: Number(document.getElementById('prodFormTiempo').value) || 0,
-        imagenUrl: document.getElementById('prodFormImagen').value.trim() || 'https://images.unsplash.com/photo-1588776814546-1ffcf47267a5?w=600',
+        imagenUrl: finalImage,
         descripcion: document.getElementById('prodFormDesc').value.trim(),
-        publicadoTienda: document.getElementById('prodFormPublicado').checked
+        publicadoTienda: document.getElementById('prodFormPublicado').checked,
+        coloresHabilitados: checkedColors,
+        baseColor: defaultBase,
+        detailColor: defaultDetail
       };
 
       WORKSHOP_DATA.productos.push(newProd);

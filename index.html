@@ -254,8 +254,10 @@
     var WHATSAPP_NUM = '5492643164762';
     var DEFAULT_BACKEND_URL = localStorage.getItem('tuti_backend_url') || 'https://script.google.com/macros/s/AKfycbwe0Z-m.../exec';
 
-    // Paleta de Colores Oficial para Impresiones 3D
-    var COLOR_PALETTE = [
+    // -------------------------------------------------------------
+    // PALETA DE COLORES DINÁMICA (SINCRONIZADA CON EL TALLER)
+    // -------------------------------------------------------------
+    var DEFAULT_COLOR_PALETTE = [
       { name: 'Negro Mate', hex: '#1c1c1e', border: 'border-neutral-700' },
       { name: 'Blanco Luna', hex: '#f5f5f7', border: 'border-neutral-300' },
       { name: 'Oro Seda', hex: '#d4af37', border: 'border-amber-400' },
@@ -264,6 +266,17 @@
       { name: 'Rojo Rubí', hex: '#ef4444', border: 'border-red-500' },
       { name: 'Verde Glow', hex: '#22c55e', border: 'border-green-500' }
     ];
+
+    function getStoreColorPalette() {
+      var saved = localStorage.getItem('tuti_custom_colors');
+      if (saved) {
+        try {
+          var parsed = JSON.parse(saved);
+          if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+        } catch(e) {}
+      }
+      return DEFAULT_COLOR_PALETTE;
+    }
 
     // -------------------------------------------------------------
     // CATÁLOGO BASE DE CREACIONES (3 CATEGORÍAS)
@@ -470,9 +483,23 @@
     function renderCatalog(products) {
       var grid = document.getElementById('productsGrid');
       grid.innerHTML = '';
+      var globalPalette = getStoreColorPalette();
 
       products.forEach(function(p) {
-        var sel = PRODUCT_SELECTIONS[p.id] || { baseColor: 'Negro Mate', detailColor: 'Oro Seda' };
+        var availablePalette = (p.coloresHabilitados && Array.isArray(p.coloresHabilitados) && p.coloresHabilitados.length > 0)
+          ? globalPalette.filter(function(c) { return p.coloresHabilitados.indexOf(c.name) !== -1; })
+          : globalPalette;
+
+        if (availablePalette.length === 0) availablePalette = globalPalette;
+
+        if (!PRODUCT_SELECTIONS[p.id]) {
+          PRODUCT_SELECTIONS[p.id] = {
+            baseColor: p.baseColor || availablePalette[0].name,
+            detailColor: p.detailColor || (availablePalette[1] ? availablePalette[1].name : availablePalette[0].name)
+          };
+        }
+
+        var sel = PRODUCT_SELECTIONS[p.id];
         
         var card = document.createElement('div');
         card.className = 'group bg-white dark:bg-apple-cardDark rounded-3xl overflow-hidden border border-black/[0.06] dark:border-white/[0.08] shadow-sm hover:shadow-xl transition-all duration-300 flex flex-col justify-between';
@@ -480,8 +507,8 @@
         card.innerHTML = `
           <div>
             <!-- Imagen Principal Limpia y Destacada -->
-            <div class="relative h-56 overflow-hidden bg-black/5 dark:bg-white/5">
-              <img src="${p.imagenUrl}" alt="${p.nombre}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
+            <div class="relative h-56 overflow-hidden bg-black/5 dark:bg-white/5 flex items-center justify-center">
+              <img src="${p.imagenUrl || 'https://images.unsplash.com/photo-1588776814546-1ffcf47267a5?w=600'}" alt="${p.nombre}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
               <span class="absolute top-3 left-3 px-3 py-1 rounded-full text-[10px] font-bold bg-white/90 dark:bg-black/80 text-black dark:text-white backdrop-blur-md shadow-sm">
                 ${p.categoria}
               </span>
@@ -490,7 +517,7 @@
             <div class="p-5 space-y-4">
               <div>
                 <h3 class="font-bold text-base text-[#1d1d1f] dark:text-[#f5f5f7] leading-snug">${p.nombre}</h3>
-                <p class="text-xs text-apple-grayMuted line-clamp-2 mt-1.5 leading-relaxed">${p.descripcion}</p>
+                <p class="text-xs text-apple-grayMuted line-clamp-2 mt-1.5 leading-relaxed">${p.descripcion || ''}</p>
               </div>
 
               <!-- Selector Interactivo de Colores -->
@@ -503,10 +530,11 @@
                     <span id="baseLabel_${p.id}" class="font-bold text-blue-600 dark:text-blue-400">${sel.baseColor}</span>
                   </div>
                   <div class="flex items-center gap-1.5 flex-wrap">
-                    ${COLOR_PALETTE.map(function(c) {
+                    ${availablePalette.map(function(c) {
                       var isSelected = sel.baseColor === c.name;
+                      var borderClass = c.border || 'border-neutral-300 dark:border-neutral-600';
                       return `
-                        <button type="button" onclick="setProductColor('${p.id}', 'base', '${c.name}')" class="w-6 h-6 rounded-full ${c.border} border-2 apple-spring relative flex items-center justify-center ${isSelected ? 'ring-2 ring-blue-500 ring-offset-2 dark:ring-offset-black scale-110' : 'opacity-80 hover:opacity-100'}" style="background-color: ${c.hex};" title="Base: ${c.name}">
+                        <button type="button" onclick="setProductColor('${p.id}', 'base', '${c.name}')" class="w-6 h-6 rounded-full ${borderClass} border-2 apple-spring relative flex items-center justify-center ${isSelected ? 'ring-2 ring-blue-500 ring-offset-2 dark:ring-offset-black scale-110' : 'opacity-80 hover:opacity-100'}" style="background-color: ${c.hex};" title="Base: ${c.name}">
                         </button>
                       `;
                     }).join('')}
@@ -520,10 +548,11 @@
                     <span id="detailLabel_${p.id}" class="font-bold text-indigo-600 dark:text-indigo-400">${sel.detailColor}</span>
                   </div>
                   <div class="flex items-center gap-1.5 flex-wrap">
-                    ${COLOR_PALETTE.map(function(c) {
+                    ${availablePalette.map(function(c) {
                       var isSelected = sel.detailColor === c.name;
+                      var borderClass = c.border || 'border-neutral-300 dark:border-neutral-600';
                       return `
-                        <button type="button" onclick="setProductColor('${p.id}', 'detail', '${c.name}')" class="w-6 h-6 rounded-full ${c.border} border-2 apple-spring relative flex items-center justify-center ${isSelected ? 'ring-2 ring-indigo-500 ring-offset-2 dark:ring-offset-black scale-110' : 'opacity-80 hover:opacity-100'}" style="background-color: ${c.hex};" title="Detalle: ${c.name}">
+                        <button type="button" onclick="setProductColor('${p.id}', 'detail', '${c.name}')" class="w-6 h-6 rounded-full ${borderClass} border-2 apple-spring relative flex items-center justify-center ${isSelected ? 'ring-2 ring-indigo-500 ring-offset-2 dark:ring-offset-black scale-110' : 'opacity-80 hover:opacity-100'}" style="background-color: ${c.hex};" title="Detalle: ${c.name}">
                         </button>
                       `;
                     }).join('')}
