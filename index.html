@@ -440,7 +440,7 @@
 
       <div>
         <label class="block text-[11px] font-semibold uppercase text-apple-grayMuted mb-1">Número de WhatsApp (con código de país sin +)</label>
-        <input type="text" id="cfgWhatsapp" placeholder="5492641234567" class="w-full px-3 py-2 rounded-xl bg-black/5 dark:bg-white/5 border border-black/10 dark:border-white/10 text-xs" />
+        <input type="text" id="cfgWhatsapp" placeholder="5492643164762" class="w-full px-3 py-2 rounded-xl bg-black/5 dark:bg-white/5 border border-black/10 dark:border-white/10 text-xs" />
       </div>
 
       <div class="pt-2 flex justify-end gap-2">
@@ -472,7 +472,7 @@
   <script>
     // Configuración Inicial
     var DEFAULT_BACKEND_URL = localStorage.getItem('tuti_backend_url') || 'https://script.google.com/macros/s/REEMPLAZAR_CON_TU_EXEC/exec';
-    var DEFAULT_WHATSAPP = localStorage.getItem('tuti_whatsapp') || '5492640000000'; // Reemplazar con tu num
+    var DEFAULT_WHATSAPP = '5492643164762';
 
     var CATALOG_PRODUCTS = [];
     var CART = JSON.parse(localStorage.getItem('tuti_cart') || '[]');
@@ -914,7 +914,7 @@
     // -------------------------------------------------------------
     function openConfigModal() {
       document.getElementById('cfgBackendUrl').value = localStorage.getItem('tuti_backend_url') || '';
-      document.getElementById('cfgWhatsapp').value = localStorage.getItem('tuti_whatsapp') || '';
+      document.getElementById('cfgWhatsapp').value = localStorage.getItem('tuti_whatsapp') || DEFAULT_WHATSAPP;
       document.getElementById('configModal').classList.remove('hidden');
     }
 
